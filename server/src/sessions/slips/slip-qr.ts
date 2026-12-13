@@ -131,14 +131,53 @@ function decodePixels(image: Buffer): Pixels | null {
   return null;
 }
 
+/**
+ * Smaller widths to try when the picture as sent gives nothing. jsQR misses a perfectly good QR at some sizes, and the
+ * artwork on a bank slip can mislead it; a shrunk copy of the same picture usually reads.
+ */
+const RETRY_WIDTHS = [1000, 700];
+
+/** A smaller copy, each pixel the average of the block it replaces. */
+function shrink(source: Pixels, width: number): Pixels {
+  const height = Math.max(1, Math.round((source.height * width) / source.width));
+  const data = new Uint8ClampedArray(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    const y0 = Math.floor((y * source.height) / height);
+    const y1 = Math.max(y0 + 1, Math.floor(((y + 1) * source.height) / height));
+    for (let x = 0; x < width; x++) {
+      const x0 = Math.floor((x * source.width) / width);
+      const x1 = Math.max(x0 + 1, Math.floor(((x + 1) * source.width) / width));
+      const sum = [0, 0, 0, 0];
+      for (let sy = y0; sy < y1; sy++) {
+        for (let sx = x0; sx < x1; sx++) {
+          const i = (sy * source.width + sx) * 4;
+          for (let c = 0; c < 4; c++) sum[c] += source.data[i + c];
+        }
+      }
+      const count = (y1 - y0) * (x1 - x0);
+      const o = (y * width + x) * 4;
+      for (let c = 0; c < 4; c++) data[o + c] = sum[c] / count;
+    }
+  }
+  return { width, height, data };
+}
+
+function readSlipQr(pixels: Pixels): SlipQr | null {
+  const code = jsQR(pixels.data, pixels.width, pixels.height);
+  return code ? parseSlipQr(code.data) : null;
+}
+
 /** Finds and validates a slip QR in a JPEG or PNG. Never throws. */
 export function decodeSlipQr(image: Buffer): SlipQr | null {
   try {
     const pixels = decodePixels(image);
     if (!pixels) return null;
-    const code = jsQR(pixels.data, pixels.width, pixels.height);
-    if (!code) return null;
-    return parseSlipQr(code.data);
+    let found = readSlipQr(pixels);
+    for (const width of RETRY_WIDTHS) {
+      if (found) break;
+      if (pixels.width > width) found = readSlipQr(shrink(pixels, width));
+    }
+    return found;
   } catch {
     return null;
   }

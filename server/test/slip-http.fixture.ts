@@ -83,7 +83,10 @@ export async function bootSlipApp() {
   const failures = new ResettableThrottle();
   const uploads = new ResettableThrottle();
   const liff = { verify: vi.fn<(accessToken: string) => Promise<LiffUser | null>>() };
-  const reader = { read: vi.fn<(image: Buffer) => Promise<SlipRead>>() };
+  const reader = {
+    read: vi.fn<(image: Buffer) => Promise<SlipRead>>(),
+    readUnverified: vi.fn<SlipReader['readUnverified']>(),
+  };
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(SESSION_SECRET)
     .useValue(SECRET)

@@ -76,8 +76,8 @@ let reviewCount = 0;
  * every action and whenever the card's rows change, so the page never guesses what the server now says. All it
  * keeps is view state (what is ticked, which action is running); the rules live on the server.
  *
- * The "sender is" pick is pre-filled with the single ticked person only for an `unmapped` slip, the one reason that
- * proves the sender's account is not linked yet. Any other pick the host makes stands until they change it.
+ * The "sender is" pick is pre-filled with the single ticked person only for an `unmapped` slip, or a `noqr` one (held
+ * before matching ran) whose account has no linked player: the cases where the account is not linked yet. Any other pick the host makes stands until they change it.
  */
 @Component({
   selector: 'app-slip-review',
@@ -190,7 +190,7 @@ export class SlipReview {
       const chosen = new Set(this.coversDraft()[slip.id] ?? this.defaultCovers(slip, unpaidIds));
       const covers = unpaid.filter((r) => chosen.has(r.playerId)).map((r) => r.playerId);
       const draft = this.senderDraft();
-      const senderId = this.collectorMode() ? null : hasOwn(draft, slip.id) ? draft[slip.id] : slip.reason === 'unmapped' && !slip.linkedPlayerId && covers.length === 1 ? covers[0] : null;
+      const senderId = this.collectorMode() ? null : hasOwn(draft, slip.id) ? draft[slip.id] : (slip.reason === 'unmapped' || slip.reason === 'noqr') && !slip.linkedPlayerId && covers.length === 1 ? covers[0] : null;
       const reviewedAmount = this.amountDraft()[slip.id] ?? (slip.amountSatang === null ? '' : (slip.amountSatang / 100).toFixed(2));
       const numeric = Number(reviewedAmount);
       const reviewedSatang = /^\d+(?:\.\d{1,2})?$/.test(reviewedAmount) && Number.isSafeInteger(Math.round(numeric * 100)) && numeric > 0 ? Math.round(numeric * 100) : null;
@@ -202,7 +202,7 @@ export class SlipReview {
         covers,
         senderId,
         // Only a slip whose account may be unlinked can replace a link; a linked account is refused by the server instead.
-        senderWarning: senderId !== null && (slip.reason === 'unmapped' || slip.reason === 'stale') && linked.has(senderId),
+        senderWarning: senderId !== null && (slip.reason === 'unmapped' || slip.reason === 'stale' || slip.reason === 'noqr') && linked.has(senderId),
         canFixName:
           !this.collectorMode() &&
           slip.reason === 'receiver' &&

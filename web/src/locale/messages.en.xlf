@@ -8280,6 +8280,14 @@
           <context context-type="linenumber">1</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="slipPay.sendToHost" datatype="html">
+        <source>ส่งรูปนี้ให้โฮสต์ตรวจ</source>
+        <target>Send this photo to the host</target>
+      </trans-unit>
+      <trans-unit id="slipReview.reason.noqr" datatype="html">
+        <source>อ่าน QR ไม่ได้ เช็กยอดเข้าในแอปธนาคารก่อนยืนยัน</source>
+        <target>No readable QR. Check the money arrived in your bank app before confirming</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

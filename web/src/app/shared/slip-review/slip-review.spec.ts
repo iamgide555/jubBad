@@ -499,6 +499,7 @@ describe('SlipReview', () => {
       ['collision', 'คนนี้จ่ายไปแล้วหรือไม่อยู่ในบิล'],
       ['undone', 'ยกเลิกสถานะจ่ายไปแล้ว ตรวจใหม่ได้'],
       ['overpaid', 'จ่ายเกินยอดตัวเอง รอคนส่งเลือกว่าจ่ายให้ใคร'],
+      ['noqr', 'อ่าน QR ไม่ได้ เช็กยอดเข้าในแอปธนาคารก่อนยืนยัน'],
     ] as const)('explains a %s slip', async (reason, line) => {
       await open(panel({ waiting: [waiting({ reason })] }));
       expect(q('[data-w-reason]')!.textContent).toContain(line);
@@ -570,6 +571,11 @@ describe('SlipReview', () => {
       expect(q<HTMLSelectElement>('[data-sender]')!.value).toBe('');
       await click(q('[data-resolve]'));
       expect(svc.resolve).toHaveBeenCalledWith('sess1', 'w-secret-1', { coversPlayerIds: ['a'], senderPlayerId: null, reviewedAmountSatang: 9000 });
+    });
+
+    it('pre-fills the sender of a no-QR slip whose account is unlinked, like an unknown sender', async () => {
+      await open(panel({ waiting: [waiting({ reason: 'noqr', candidatePlayerIds: ['a'] })] }));
+      expect(q<HTMLSelectElement>('[data-sender]')!.value).toBe('a');
     });
 
     it('does not pre-fill the sender when two are ticked or the slip is not unmapped', async () => {

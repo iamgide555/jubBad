@@ -103,6 +103,28 @@ describe('SlipReader', () => {
     expect(read).not.toHaveBeenCalled();
   });
 
+  describe('readUnverified: a picture going to the host without a QR', () => {
+    it('gives the OCR result for a picture it can size', async () => {
+      const { ocr, read } = fakeOcr(OCR_RESULT);
+      expect(await new SlipReader(ocr).readUnverified(await qrPng('https://example.test/x'))).toEqual(OCR_RESULT);
+      expect(read).toHaveBeenCalledTimes(1);
+    });
+
+    it('gives empty text when the OCR fails', async () => {
+      const { ocr, read } = fakeOcr(OCR_RESULT);
+      read.mockRejectedValueOnce(new Error('worker failed'));
+      expect(await new SlipReader(ocr).readUnverified(await qrPng('x'))).toEqual({ text: '', lines: [] });
+    });
+
+    it('refuses bytes that are no picture, and an oversized one, without OCR', async () => {
+      const { ocr, read } = fakeOcr(OCR_RESULT);
+      const reader = new SlipReader(ocr);
+      expect(await reader.readUnverified(Buffer.from('not an image'))).toBeNull();
+      expect(await reader.readUnverified(pngHeader(6000, 6000))).toBeNull();
+      expect(read).not.toHaveBeenCalled();
+    });
+  });
+
   describe('says why an image was not a slip, never the image', () => {
     // Restores only the console spy: restoreAllMocks would also reset the wrapped decoder above.
     let spies: Array<{ mockRestore(): void }> = [];

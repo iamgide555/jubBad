@@ -24,11 +24,25 @@ export class SlipReader {
     }
     const qr = decodeSlipQr(image);
     if (!qr) return notSlip(`no valid slip QR in a ${formatOf(image)}, ${image.length} bytes`);
+    return { kind: 'slip', qr, ocr: await this.ocrOrEmpty(image) };
+  }
+
+  /**
+   * For a picture with no readable QR that the player asks the host to check: what OCR reads off it, or null when it is
+   * not a JPEG or PNG of a size we accept.
+   */
+  async readUnverified(image: Buffer): Promise<SlipOcrResult | null> {
+    const size = imageDimensions(image);
+    if (!size || size.width * size.height > MAX_PIXELS) return null;
+    return this.ocrOrEmpty(image);
+  }
+
+  /** OCR being unavailable still leaves the picture for manual review. */
+  private async ocrOrEmpty(image: Buffer): Promise<SlipOcrResult> {
     try {
-      return { kind: 'slip', qr, ocr: await this.ocr.read(image) };
+      return await this.ocr.read(image);
     } catch {
-      // A valid QR still supplies evidence for manual review when OCR is unavailable.
-      return { kind: 'slip', qr, ocr: { text: '', lines: [] } };
+      return { text: '', lines: [] };
     }
   }
 }

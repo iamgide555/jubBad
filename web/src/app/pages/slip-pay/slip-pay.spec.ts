@@ -79,6 +79,64 @@ describe('SlipPay', () => {
 
   const uploads = (r: SlipPayUploadResult) => svc.upload.mockReturnValue(of(r));
 
+  describe('send this photo to the host', () => {
+    const button = () => q('[data-slip-to-host]') as HTMLButtonElement | null;
+
+    async function rejected() {
+      uploads({ outcome: 'not-slip' });
+      await open(LINKED);
+      return pick();
+    }
+
+    it('is offered only after "not a slip", under the send button', async () => {
+      await open(LINKED);
+      expect(button()).toBeNull();
+      uploads({ outcome: 'not-slip' });
+      await pick();
+      expect(button()?.textContent?.trim()).toBe('ส่งรูปนี้ให้โฮสต์ตรวจ');
+    });
+
+    it('sends the same picture for review and shows the waiting screen', async () => {
+      const f = await rejected();
+      uploads({ outcome: 'waiting' });
+      button()!.click();
+      await flush();
+      expect(svc.upload).toHaveBeenLastCalledWith('sess 1', TOKEN, ACCESS, f, true);
+      expect(q('[data-slip-send]')).toBeNull();
+      expect(button()).toBeNull();
+    });
+
+    it('goes away when the server still refuses the picture, leaving the message', async () => {
+      await rejected();
+      button()!.click();
+      await flush();
+      expect(button()).toBeNull();
+      expect(q('[data-slip-notice]')).not.toBeNull();
+    });
+
+    it('stays after a network error, so the player can try again', async () => {
+      await rejected();
+      svc.upload.mockReturnValue(http(0));
+      button()!.click();
+      await flush();
+      expect(button()).not.toBeNull();
+    });
+
+    it('goes away as soon as another picture is picked', async () => {
+      await rejected();
+      svc.upload.mockReturnValue(new Subject<SlipPayUploadResult>());
+      await pick();
+      expect(button()).toBeNull();
+    });
+
+    it('is not offered for a picture that is too big', async () => {
+      svc.upload.mockReturnValue(http(413));
+      await open(LINKED);
+      await pick();
+      expect(button()).toBeNull();
+    });
+  });
+
   describe('changing a wrong pick', () => {
     it('offers "not my name" under the name, and after it shows the name list again', async () => {
       await open(LINKED);

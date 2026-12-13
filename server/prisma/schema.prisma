@@ -678,7 +678,7 @@ model PendingSlip {
   reviewedAt   DateTime?
   receiverName String?
   receiverTail String?
-  /// Why it was held: 'unmapped' | 'amount' | 'date' | 'receiver' | 'unreadable' | 'stale' | 'collision' | 'undone' (host undid a slip payment) | 'overpaid' (more than the sender's share; sender picks who it covers).
+  /// Why it was held: 'unmapped' | 'amount' | 'date' | 'receiver' | 'unreadable' | 'stale' | 'collision' | 'undone' (host undid a slip payment) | 'overpaid' (more than the sender's share; sender picks who it covers) | 'noqr' (no readable QR; the sender asked the host to check).
   reason       String
   resolvedAt   DateTime?
   createdAt    DateTime  @default(now())

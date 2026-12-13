@@ -141,6 +141,9 @@
                 @case ('collision') {
                   <ng-container i18n="@@slipReview.reason.collision">คนนี้จ่ายไปแล้วหรือไม่อยู่ในบิล</ng-container>
                 }
+                @case ('noqr') {
+                  <ng-container i18n="@@slipReview.reason.noqr">อ่าน QR ไม่ได้ เช็กยอดเข้าในแอปธนาคารก่อนยืนยัน</ng-container>
+                }
                 @default {
                   <ng-container i18n="@@slipReview.reason.unmapped">ยังไม่รู้ว่าเป็นใคร</ng-container>
                 }

@@ -1722,6 +1722,16 @@ outside SQLite backups, on the server HDD at `/mnt/hdd2/jubbad/slips`, through a
 mount. Only the owning host, an administrator, or the bill's collector (see Collector access below) can fetch them; the read-only status page cannot. Older slips
 have no recoverable image.
 
+**A picture with no readable QR (2026-12-13).** Two real SCB slips were refused as "not a slip": `jsQR`
+misses a good QR at some pixel sizes and JPEG qualities (80 of 420 re-encodes of those two). The reader now
+tries again on copies 1000px and then 700px wide, which read all of them. For anything that still cannot be
+read, the pay page offers **ส่งรูปนี้ให้โฮสต์ตรวจ** after the "not a slip" answer (`upload?review=1`). Such a
+slip is held with reason `noqr` and is **never** auto-paid, whatever OCR reads: without a QR there is no bank
+reference, so the file's SHA-256 stands in (`noqr-…`). That recognises only the exact same file again; an old
+slip saved as a new file is caught by the host alone, hence the warning to check the bank app. One LINE
+account may have 3 unhandled ones per session. Design:
+`docs/archive/specs/2026-12-13-slip-no-qr-host-review-design.md`.
+
 **Paid is not "settled".** A player is *paid* when a `SessionPayment` row exists (from a slip or the host's
 tick). *Settled* stays the early-checkout receipt (see Early checkout above); the two are different facts
 and the names are kept apart on purpose.

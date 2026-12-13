@@ -150,3 +150,43 @@ describe('imageDimensions', () => {
     expect(imageDimensions(Buffer.alloc(0))).toBeNull();
   });
 });
+
+describe('decodeSlipQr on a busy picture', () => {
+  /**
+   * A white page with a slip QR in the bottom right and three fine finder-like marks top left. The marks mislead the QR
+   * locator at full size, the way slip artwork does at unlucky sizes, and blur away on a smaller copy.
+   */
+  async function page(markPx: number): Promise<Buffer> {
+    const [width, height] = [1300, 2000];
+    const qr = PNG.sync.read(
+      await QRCode.toBuffer(makeSlipPayload('004', 'RETRY123'), { width: Math.round(width * 0.19), margin: 0 }),
+    );
+    const out = new PNG({ width, height });
+    out.data.fill(255);
+    PNG.bitblt(qr, out, 0, 0, qr.width, qr.height, Math.round(width * 0.74), Math.round(height * 0.67));
+    for (const ox of [60, 150, 240]) {
+      for (let y = 0; y < 7 * markPx; y++) {
+        for (let x = 0; x < 7 * markPx; x++) {
+          const ring = Math.max(Math.abs(Math.floor(x / markPx) - 3), Math.abs(Math.floor(y / markPx) - 3));
+          const i = ((60 + y) * width + ox + x) * 4;
+          out.data.fill(ring === 2 ? 255 : 0, i, i + 3);
+        }
+      }
+    }
+    return PNG.sync.write(out);
+  }
+
+  const expected = { bankCode: '004', reference: 'RETRY123' };
+
+  it('reads the same page without the marks', async () => {
+    expect(decodeSlipQr(await page(0))).toEqual(expected);
+  });
+
+  it('reads a QR that only shows up on a 1000px copy', async () => {
+    expect(decodeSlipQr(await page(1))).toEqual(expected);
+  });
+
+  it('reads a QR that only shows up on a 700px copy', async () => {
+    expect(decodeSlipQr(await page(2))).toEqual(expected);
+  });
+});

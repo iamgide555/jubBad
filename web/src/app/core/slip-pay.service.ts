@@ -70,8 +70,10 @@ export class SlipPayService {
   }
 
   /** The image goes up as the raw request body; the browser sets the File's own content type. */
-  upload(code: string, token: string, accessToken: string, file: Blob): Observable<SlipPayUploadResult> {
-    return this.http.post<SlipPayUploadResult>(this.url(code, token, '/upload'), file, {
+  upload(code: string, token: string, accessToken: string, file: Blob, review = false): Observable<SlipPayUploadResult> {
+    // `review`: the QR could not be read and the player asks the host to check the picture.
+    const url = this.url(code, token, '/upload') + (review ? '&review=1' : '');
+    return this.http.post<SlipPayUploadResult>(url, file, {
       headers: this.headers(accessToken),
     });
   }

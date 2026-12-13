@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { vi } from 'vitest';
@@ -10,6 +10,7 @@ import { BillService } from '../bill.service.js';
 import { newShareToken, serializePaymentState } from '../payment-card-state.js';
 import { PaymentCardService } from '../payment-card.service.js';
 import type { OcrLine } from './slip-match.js';
+import type { SlipOcrResult } from './slip-ocr.js';
 import { LineAccountsService } from '../../line/line-accounts.service.js';
 import { SlipImagesService } from './slip-images.service.js';
 import { SlipPaymentsService, type LiffUser } from './slip-payments.service.js';
@@ -72,7 +73,10 @@ describe('slip payments: submit pipeline', () => {
   let cards: PaymentCardService;
   let bills: BillService;
   let slips: SlipPaymentsService;
-  const reader = { read: vi.fn<(image: Buffer) => Promise<SlipRead>>() };
+  const reader = {
+    read: vi.fn<(image: Buffer) => Promise<SlipRead>>(),
+    readUnverified: vi.fn<(image: Buffer) => Promise<SlipOcrResult | null>>(),
+  };
   const groupCodes: string[] = [];
   const userIds: string[] = [];
 
@@ -91,7 +95,10 @@ describe('slip payments: submit pipeline', () => {
     slips = app.get(SlipPaymentsService);
   });
 
-  beforeEach(() => reader.read.mockReset());
+  beforeEach(() => {
+    reader.read.mockReset();
+    reader.readUnverified.mockReset();
+  });
   afterEach(() => vi.restoreAllMocks());
 
   afterAll(async () => {
@@ -883,6 +890,88 @@ describe('slip payments: submit pipeline', () => {
       const a = await linked(code, ids[0]);
       reader.read.mockResolvedValue(slip(newRef(), { amount: baht((await owed(code, ids[0])) - 100) }));
       expect(await slips.submitSlip(code, token, a, IMAGE)).toEqual({ kind: 'waiting', reason: 'amount' });
+    });
+  });
+
+  describe('a picture with no readable QR, sent to the host on request', () => {
+    const REVIEW = { review: true };
+    const noQr = (amount: string | null) => {
+      reader.read.mockResolvedValue({ kind: 'not-slip' });
+      const read = slip('unused', { amount });
+      reader.readUnverified.mockResolvedValue(read.kind === 'slip' ? read.ocr : null);
+    };
+    const submit = (code: string, token: string, user: LiffUser, image: Buffer = IMAGE) =>
+      slips.submitSlip(code, token, user, image, new Date(), REVIEW);
+
+    it('holds it as noqr with the amount read, and never pays even when everything matches', async () => {
+      const { code, groupCode, ids, token } = await setup();
+      const a = await linked(code, ids[0]);
+      const amount = await owed(code, ids[0]);
+      noQr(baht(amount));
+
+      expect(await submit(code, token, a)).toEqual({ kind: 'waiting', reason: 'noqr' });
+      const reference = `noqr-${createHash('sha256').update(IMAGE).digest('hex')}`;
+      expect(await onePending(code)).toMatchObject({ reason: 'noqr', reference, amountSatang: amount, lineUserId: a.userId });
+      expect(await paymentsOf(code)).toEqual([]);
+      expect(await referencesOf(groupCode)).toMatchObject([{ reference, bankCode: '' }]);
+    });
+
+    it('refuses it without the request, recording nothing', async () => {
+      const { code, groupCode, token } = await setup();
+      noQr('10.00');
+      expect(await slips.submitSlip(code, token, lineUser(), IMAGE)).toEqual({ kind: 'not-slip' });
+      expect(reader.readUnverified).not.toHaveBeenCalled();
+      await expectNothingRecorded(groupCode, code);
+    });
+
+    it('refuses bytes that are not a picture, recording nothing', async () => {
+      const { code, groupCode, token } = await setup();
+      reader.read.mockResolvedValue({ kind: 'not-slip' });
+      reader.readUnverified.mockResolvedValue(null);
+      expect(await submit(code, token, lineUser())).toEqual({ kind: 'not-slip' });
+      await expectNothingRecorded(groupCode, code);
+    });
+
+    it('answers already-sent for the same file again', async () => {
+      const { code, token } = await setup();
+      const a = lineUser();
+      noQr(null);
+      await submit(code, token, a);
+      expect(await submit(code, token, a)).toEqual({ kind: 'already-sent' });
+      expect(await pendingOf(code)).toHaveLength(1);
+    });
+
+    it('keeps at most 3 unhandled ones per account in a session', async () => {
+      const { code, token } = await setup();
+      const a = lineUser();
+      noQr(null);
+      for (const n of [1, 2, 3]) {
+        expect(await submit(code, token, a, Buffer.from(`picture ${n}`))).toEqual({ kind: 'waiting', reason: 'noqr' });
+      }
+      expect(await submit(code, token, a, Buffer.from('picture 4'))).toEqual({ kind: 'already-sent' });
+      expect(await pendingOf(code)).toHaveLength(3);
+      // Another account is not held back by this one.
+      expect(await submit(code, token, lineUser('Mali'), Buffer.from('picture 5'))).toEqual({ kind: 'waiting', reason: 'noqr' });
+    });
+
+    it('takes the normal flow when the QR reads after all', async () => {
+      const { code, ids, token } = await setup();
+      const a = await linked(code, ids[0]);
+      reader.read.mockResolvedValue(slip(newRef(), { amount: baht(await owed(code, ids[0])) }));
+      expect(await submit(code, token, a)).toEqual({ kind: 'paid', playerIds: [ids[0]] });
+      expect(reader.readUnverified).not.toHaveBeenCalled();
+    });
+
+    it('is still noqr after the host confirms it and then undoes the payment', async () => {
+      const { code, ids, token } = await setup();
+      const a = await linked(code, ids[0]);
+      const amount = await owed(code, ids[0]);
+      noQr(baht(amount));
+      await submit(code, token, a);
+      const { id } = await onePending(code);
+      await slips.resolveWaiting(code, id, { coversPlayerIds: [ids[0]], senderPlayerId: null, reviewedAmountSatang: amount });
+      await slips.untick(code, ids[0]);
+      expect(await onePending(code)).toMatchObject({ reason: 'noqr', resolvedAt: null });
     });
   });
 

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import type { LiffUser } from '../../line/liff-identity.js';
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
@@ -68,7 +69,7 @@ export interface SkippedSlip {
  * `overpaid`: the slip is for more than the sender's own share and passed every other auto-pay check; the sender picks
  * who it covers on the pay page (`coverForPayPage`), or the host resolves it like any waiting slip.
  */
-export type WaitingReason = 'unmapped' | 'amount' | 'date' | 'receiver' | 'unreadable' | 'stale' | 'collision' | 'undone' | 'overpaid';
+export type WaitingReason = 'unmapped' | 'amount' | 'date' | 'receiver' | 'unreadable' | 'stale' | 'collision' | 'undone' | 'overpaid' | 'noqr';
 
 /** The pay page's answer to "this slip covers these people". */
 export type CoverOutcome = 'paid' | 'gone' | 'exceeds' | 'already-paid' | 'not-on-bill';
@@ -172,6 +173,14 @@ interface SubmitGate {
  * Per-person paid state for one session: a `SessionPayment` row exists exactly while the person counts as paid.
  * Written by a matched slip or by the host's tick. Every write runs under the session lock, like the card's.
  */
+/**
+ * A picture with no readable QR has no bank reference; the file's own hash stands in, so only the exact same file is
+ * recognised again. The prefix is what marks such a slip for the rest of its life.
+ */
+const NO_QR_PREFIX = 'noqr-';
+/** Unhandled no-QR slips one LINE account may have in one session, so nobody can flood the host's list. */
+const MAX_NO_QR_WAITING = 3;
+
 @Injectable()
 export class SlipPaymentsService {
   constructor(
@@ -190,21 +199,37 @@ export class SlipPaymentsService {
    * (docs/superpowers/specs/2026-10-30-slip-payment-matching-design.md); anything else is held for the host or
    * recorded as a duplicate. Slip images are kept privately for host review until close or expiry; raw OCR text is never stored or logged.
    */
-  async submitSlip(code: string, token: string, user: LiffUser, image: Buffer, now: Date = new Date()): Promise<SubmitOutcome> {
+  async submitSlip(
+    code: string,
+    token: string,
+    user: LiffUser,
+    image: Buffer,
+    now: Date = new Date(),
+    options: { review?: boolean } = {}
+  ): Promise<SubmitOutcome> {
     // Cheap checks first, so a stale link or a free plan never costs an OCR run.
     const initialGate = await this.gate(code, token, now);
     if (!initialGate || initialGate.closedAt) return { kind: 'unavailable' };
     // OCR takes seconds: read outside the lock so the bill screen is not held up meanwhile.
     const read = await this.reader.read(image);
-    if (read.kind === 'not-slip') return { kind: 'not-slip' };
-    const { qr, ocr } = read;
+    let slip: { reference: string; bankCode: string; ocr: SlipOcrResult; noQr: boolean };
+    if (read.kind === 'slip') {
+      slip = { ...read.qr, ocr: read.ocr, noQr: false };
+    } else {
+      // The player asked for the host to look at it. It is held whatever it says, never paid from here.
+      const ocr = options.review ? await this.reader.readUnverified(image) : null;
+      if (!ocr) return { kind: 'not-slip' };
+      const reference = `${NO_QR_PREFIX}${createHash('sha256').update(image).digest('hex')}`;
+      slip = { reference, bankCode: '', ocr, noQr: true };
+    }
+    const { ocr, noQr } = slip;
 
     const outcome = await this.images.withGroupLock(initialGate.groupId, () => this.lock.run(code, async (): Promise<SubmitOutcome> => {
       // The card may have been reconfirmed, re-priced or unconfirmed, or the plan lapsed, while the slip was read.
       const gate = await this.gate(code, token, now);
       if (!gate || gate.closedAt) return { kind: 'unavailable' };
       const { groupId } = gate;
-      const { reference, bankCode } = qr;
+      const { reference, bankCode } = slip;
 
       if (await this.prisma.slipReference.findUnique({ where: { groupId_reference: { groupId, reference } } })) {
         // A re-send of the sender's own slip still in the host's waiting list is not news for the host, and the
@@ -215,6 +240,12 @@ export class SlipPaymentsService {
         });
         if (waiting) return { kind: 'already-sent' };
         return this.recordDuplicate(groupId, code, reference, user);
+      }
+      if (noQr) {
+        const mine = await this.prisma.pendingSlip.count({
+          where: { sessionId: code, lineUserId: user.userId, reason: 'noqr', resolvedAt: null },
+        });
+        if (mine >= MAX_NO_QR_WAITING) return { kind: 'already-sent' };
       }
       try {
         await this.prisma.slipReference.create({
@@ -229,7 +260,7 @@ export class SlipPaymentsService {
 
       try {
         await this.images.save(code, reference, image, now);
-        return await this.settle(code, gate, reference, user, ocr, now);
+        return await this.settle(code, gate, reference, user, ocr, now, noQr);
       } catch (error) {
         // Nothing was recorded for this slip, so release its reference: sending it again must not be a duplicate.
         try {
@@ -564,9 +595,11 @@ export class SlipPaymentsService {
     const groupId = await this.groupOf(code);
     const rows = await this.prisma.pendingSlip.findMany({ where: { sessionId: code, reference }, orderBy: { createdAt: 'desc' } });
     if (rows.some((r) => r.resolvedAt === null)) return null;
+    // A no-QR slip keeps its warning however often it comes back.
+    const reason: WaitingReason = reference.startsWith(NO_QR_PREFIX) ? 'noqr' : 'undone';
     if (rows.length > 0) {
       const id = rows[0].id;
-      return () => this.prisma.pendingSlip.update({ where: { id }, data: { resolvedAt: null, reason: 'undone' } });
+      return () => this.prisma.pendingSlip.update({ where: { id }, data: { resolvedAt: null, reason } });
     }
     const sent = await this.prisma.slipReference.findUnique({ where: { groupId_reference: { groupId, reference } } });
     if (!sent?.lineUserId) return null;
@@ -582,7 +615,7 @@ export class SlipPaymentsService {
         pictureUrl: account?.pictureUrl ?? null,
         // The auto-pay rule only pays an exact match, so the paid share is the amount read off the slip.
         amountSatang,
-        reason: 'undone',
+        reason,
       },
     });
   }
@@ -942,7 +975,8 @@ export class SlipPaymentsService {
     reference: string,
     user: LiffUser,
     ocr: SlipOcrResult,
-    now: Date
+    now: Date,
+    noQr: boolean
   ): Promise<SubmitOutcome> {
     const { groupId, panel } = gate;
     // Once per accepted slip, before the paid/held branch, so both outcomes list the sender in the group. The listing
@@ -960,7 +994,7 @@ export class SlipPaymentsService {
     const paid = await this.paidIds(code);
     const unpaid = panel.rows.filter((r) => !paid.has(r.playerId));
 
-    let reason = await this.waitingReason(gate, unpaid, user, ocr, now);
+    let reason = noQr ? 'noqr' as const : await this.waitingReason(gate, unpaid, user, ocr, now);
     if (typeof reason !== 'string') {
       const row = reason;
       try {

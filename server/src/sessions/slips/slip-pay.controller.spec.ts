@@ -252,6 +252,17 @@ describe('slip pay-page routes (public, token-gated)', () => {
       expect(res.status).toBe(200);
       expect(res.body).toEqual({ outcome: 'not-slip' });
     });
+
+    it('holds that image for the host when asked with review=1', async () => {
+      const { code, token } = await setupSession();
+      const [access] = viewer();
+      kit.reader.read.mockResolvedValue({ kind: 'not-slip' });
+      kit.reader.readUnverified.mockResolvedValue({ text: '', lines: [] });
+      const res = await upload(code, `${q(token)}&review=1`, access);
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual({ outcome: 'waiting' });
+      expect(await kit.prisma.pendingSlip.findMany({ where: { sessionId: code } })).toMatchObject([{ reason: 'noqr' }]);
+    });
   });
 
   describe('GET slip-pay', () => {

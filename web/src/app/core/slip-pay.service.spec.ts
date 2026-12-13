@@ -85,4 +85,10 @@ describe('SlipPayService', () => {
     req.flush({ outcome: 'paid' });
     expect(got).toEqual({ outcome: 'paid' });
   });
+
+  it('marks an upload the host should look at', () => {
+    const file = new File([new Uint8Array([1])], 'slip.png', { type: 'image/png' });
+    service.upload('s/1 x', 't&k=1', 'ACCESS', file, true).subscribe();
+    http.expectOne(`${base}/upload?token=${tok}&review=1`).flush({ outcome: 'waiting' });
+  });
 });

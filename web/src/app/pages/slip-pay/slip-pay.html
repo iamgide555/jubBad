@@ -202,6 +202,10 @@
                 }
               </button>
 
+              @if (unread()) {
+                <button type="button" class="slip-btn ghost" data-slip-to-host [disabled]="uploading()" (click)="sendToHost()" i18n="@@slipPay.sendToHost">ส่งรูปนี้ให้โฮสต์ตรวจ</button>
+              }
+
               @if (cashNote()) {
                 <p class="note" role="status" data-slip-cash-note i18n="@@slipPay.cashNote">บอกโฮสต์ให้ติ๊กให้ในแอปนะ</p>
               } @else {

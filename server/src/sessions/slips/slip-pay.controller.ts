@@ -183,6 +183,7 @@ export class SlipPayController {
   async upload(
     @Param('code') code: string,
     @Query('token') token: unknown,
+    @Query('review') review: unknown,
     @Req() req: SlipViewerRequest
   ): Promise<SlipUploadResult> {
     // The middleware already checked the address, verified the token with LINE and spent the viewer's upload budget;
@@ -199,7 +200,8 @@ export class SlipPayController {
     if (!Buffer.isBuffer(image) || image.length === 0) {
       throw new BadRequestException({ code: 'SLIP_IMAGE_REQUIRED' });
     }
-    const result = await this.slips.submitSlip(code, pay, user, image);
+    // `review=1`: the player wants the host to check a picture whose QR could not be read.
+    const result = await this.slips.submitSlip(code, pay, user, image, new Date(), { review: review === '1' });
     if (result.kind === 'unavailable') this.gate.fail(key, 'upload refused: link, plan, card or collection closed');
     // A paid slip is the one outcome that clears the viewer's failures; the others are neither failures nor successes.
     if (result.kind === 'paid') this.gate.succeed(key);

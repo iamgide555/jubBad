@@ -58,6 +58,8 @@ export class SlipPay {
   protected readonly changeNote = signal<'locked' | 'generic' | null>(null);
   protected readonly uploading = signal(false);
   protected readonly notice = signal<Notice | null>(null);
+  /** The picture just answered "not a slip", kept so the player can send it to the host instead. */
+  protected readonly unread = signal<Blob | null>(null);
   /** Set once a slip is accepted or handed to the host; the page then stops offering to send. */
   protected readonly result = signal<'paid' | 'waiting' | null>(null);
   protected readonly cashNote = signal(false);
@@ -271,11 +273,29 @@ export class SlipPay {
     // Cleared so choosing the same photo again still fires `change`.
     input.value = '';
     if (!file || this.uploading() || this.view()?.collectionClosed) return;
+    this.unread.set(null);
+    await this.send(() => uploadableSlip(file), false);
+  }
+
+  /** The same picture again, for the host to check. */
+  protected async sendToHost(): Promise<void> {
+    const body = this.unread();
+    if (!body || this.uploading() || this.view()?.collectionClosed) return;
+    await this.send(async () => body, true);
+  }
+
+  private async send(prepare: () => Promise<Blob>, review: boolean): Promise<void> {
     this.uploading.set(true);
     this.notice.set(null);
     try {
-      const body = await uploadableSlip(file);
-      const { outcome } = await firstValueFrom(this.api.upload(this.code, this.token, this.accessToken, body));
+      const body = await prepare();
+      const { outcome } = await firstValueFrom(
+        review
+          ? this.api.upload(this.code, this.token, this.accessToken, body, true)
+          : this.api.upload(this.code, this.token, this.accessToken, body)
+      );
+      // Any answer settles the picture: only a first "not a slip" keeps it on offer.
+      this.unread.set(outcome === 'not-slip' && !review ? body : null);
       switch (outcome) {
         case 'paid':
         case 'waiting':

@@ -207,7 +207,7 @@
       </label>
       <label>
         <ng-container i18n="@@entry.courtCount">จำนวนคอร์ท</ng-container>
-        <input type="number" [ngModel]="courtCount()" (ngModelChange)="courtCount.set($event)" required />
+        <input appSelectOnFocus type="number" [ngModel]="courtCount()" (ngModelChange)="courtCount.set($event)" required />
       </label>
     </div>
     <label>

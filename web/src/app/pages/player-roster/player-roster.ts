@@ -25,6 +25,7 @@ import { PlanLock } from '../../shared/plan-lock/plan-lock';
 import type { Level } from '../../../../../engines/levels.ts';
 import { levelRank, levelsErrorMessage, type GroupLevelsResponse } from '../../core/group-levels.model';
 import { settingsReturn } from '../../core/settings-sections';
+import { SelectOnFocus } from '../../shared/select-on-focus/select-on-focus';
 
 type SortKey = 'rating' | 'singlesRating' | 'winRate' | 'level';
 
@@ -33,7 +34,7 @@ const PHONE_RE = /^[0-9+\- ]{6,20}$/;
 
 @Component({
   selector: 'app-player-roster',
-  imports: [FormsModule, RouterLink, DecimalPipe, LevelPicker, AddRuleDialog, PlanLock, LineAvatar, LineAccountPicker],
+  imports: [FormsModule, RouterLink, DecimalPipe, LevelPicker, AddRuleDialog, PlanLock, LineAvatar, LineAccountPicker, SelectOnFocus],
   templateUrl: './player-roster.html',
   styleUrl: './player-roster.css',
 })

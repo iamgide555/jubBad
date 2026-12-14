@@ -9,6 +9,7 @@ import {
   parseShuttleCountInput,
   parseShuttlePriceInput,
 } from '../../core/shuttle-money';
+import { SelectOnFocus } from '../select-on-focus/select-on-focus';
 
 type MoneyField =
   | 'courtFeeSatang' | 'perGameRateSatang' | 'entryFeeSatang' | 'capSatang'
@@ -29,7 +30,7 @@ const NULLABLE: ReadonlySet<MoneyField> = new Set(['courtFeeSatang', 'capSatang'
  */
 @Component({
   selector: 'app-bill-settings',
-  imports: [NgTemplateOutlet, PlanLock],
+  imports: [NgTemplateOutlet, PlanLock, SelectOnFocus],
   templateUrl: './bill-settings.html',
 })
 export class BillSettings {

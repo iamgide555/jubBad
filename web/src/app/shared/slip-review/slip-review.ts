@@ -5,6 +5,7 @@ import { firstValueFrom, tap } from 'rxjs';
 import { formatBaht } from '../../core/bill-text';
 import type { AwardsCardOutcome, AwardsCardTarget, SlipHostConflict, SlipHostPanel, SlipPaidRow, SlipWaiting } from '../../core/slip-host.model';
 import { SlipReviewApi } from '../../core/slip-review-api';
+import { SelectOnFocus } from '../select-on-focus/select-on-focus';
 
 /** One row of tonight's bill, as the payment panel shows it. */
 export interface SlipReviewRow {
@@ -81,6 +82,7 @@ let reviewCount = 0;
  */
 @Component({
   selector: 'app-slip-review',
+  imports: [SelectOnFocus],
   templateUrl: './slip-review.html',
   styleUrl: './slip-review.css',
 })

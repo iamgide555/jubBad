@@ -145,7 +145,7 @@
                   </label>
                   <label>
                     <ng-container i18n="@@playerRoster.colAge">อายุ</ng-container>
-                    <input type="number" min="0" max="120" [ngModel]="editAge()" (ngModelChange)="editAge.set($event)" name="editAge-{{ player.id }}" />
+                    <input appSelectOnFocus type="number" min="0" max="120" [ngModel]="editAge()" (ngModelChange)="editAge.set($event)" name="editAge-{{ player.id }}" />
                   </label>
                   <label>
                     <ng-container i18n="@@playerRoster.colEmail">อีเมล</ng-container>

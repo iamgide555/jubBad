@@ -16,10 +16,11 @@ import { PaymentCardService } from '../../core/payment-card.service';
 import { PaymentStatusSheet } from '../../shared/payment-status-sheet/payment-status-sheet';
 import { PaymentSheet } from '../../shared/payment-sheet/payment-sheet';
 import { PlanLock } from '../../shared/plan-lock/plan-lock';
+import { SelectOnFocus } from '../../shared/select-on-focus/select-on-focus';
 
 @Component({
   selector: 'app-session-bill',
-  imports: [RouterLink, Icon, BillSettings, PaymentSheet, PaymentStatusSheet, PlanLock],
+  imports: [RouterLink, Icon, BillSettings, PaymentSheet, PaymentStatusSheet, PlanLock, SelectOnFocus],
   templateUrl: './session-bill.html',
   styleUrl: './session-bill.css',
 })

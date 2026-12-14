@@ -18,10 +18,10 @@
 
       <div class="result-grid">
         <label class="sr-only" for="fixScoreA" i18n="@@resultFix.scoreA">คะแนนทีมแรก</label>
-        <input id="fixScoreA" class="score-a" type="number" inputmode="numeric" min="0" name="scoreA" placeholder="0" [value]="scoreA()" [disabled]="saving()" (input)="scoreA.set($any($event.target).value)" />
+        <input appSelectOnFocus id="fixScoreA" class="score-a" type="number" inputmode="numeric" min="0" name="scoreA" placeholder="0" [value]="scoreA()" [disabled]="saving()" (input)="scoreA.set($any($event.target).value)" />
         <span class="score-sep" aria-hidden="true">–</span>
         <label class="sr-only" for="fixScoreB" i18n="@@resultFix.scoreB">คะแนนทีมสอง</label>
-        <input id="fixScoreB" class="score-b" type="number" inputmode="numeric" min="0" name="scoreB" placeholder="0" [value]="scoreB()" [disabled]="saving()" (input)="scoreB.set($any($event.target).value)" />
+        <input appSelectOnFocus id="fixScoreB" class="score-b" type="number" inputmode="numeric" min="0" name="scoreB" placeholder="0" [value]="scoreB()" [disabled]="saving()" (input)="scoreB.set($any($event.target).value)" />
         <button type="button" class="win win-a" data-winner="A" [class.recorded]="initial().winner === 'A'" [disabled]="saving()" [attr.aria-label]="wonLabel(teamA())" (click)="choose('A')" i18n="@@court.won">ชนะ</button>
         <button type="button" class="win win-b" data-winner="B" [class.recorded]="initial().winner === 'B'" [disabled]="saving()" [attr.aria-label]="wonLabel(teamB())" (click)="choose('B')" i18n="@@court.won">ชนะ</button>
       </div>

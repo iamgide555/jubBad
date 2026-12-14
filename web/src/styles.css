@@ -975,3 +975,44 @@ button.danger:disabled:hover {
   font-weight: 700;
   cursor: pointer;
 }
+
+/* <app-clearable>: a text box with a × inside its right edge. Global because the input
+   comes from the caller's template and the button from the wrapper's. */
+app-clearable {
+  display: block;
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+app-clearable > input {
+  padding-right: var(--tap);
+}
+
+app-clearable > button[data-clear] {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ink-soft);
+}
+
+app-clearable:has(> input:placeholder-shown) > button[data-clear],
+app-clearable:has(> input:disabled) > button[data-clear] {
+  display: none;
+}
+
+/* What `label > input` gave the box before it was wrapped. */
+label > app-clearable {
+  margin-top: 0.35rem;
+  font-weight: 400;
+  color: var(--ink);
+}

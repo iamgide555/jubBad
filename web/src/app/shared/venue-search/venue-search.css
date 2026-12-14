@@ -2,10 +2,13 @@
   display: block;
 }
 
-/* Matches the `label > input` offset in styles.css, which no longer applies
+/* Matches the `label > app-clearable` offset in styles.css, which no longer applies
    now the input sits inside this component rather than directly in the label. */
-input {
+app-clearable {
   margin-top: 0.35rem;
+}
+
+input {
   font-weight: 400;
   color: var(--ink);
 }

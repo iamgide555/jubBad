@@ -141,7 +141,9 @@
                 <div class="edit-form">
                   <label>
                     <ng-container i18n="@@playerRoster.colName">ชื่อ</ng-container>
-                    <input type="text" [ngModel]="editName()" (ngModelChange)="editName.set($event)" name="editName-{{ player.id }}" />
+                    <app-clearable>
+                      <input type="text" [ngModel]="editName()" (ngModelChange)="editName.set($event)" name="editName-{{ player.id }}" />
+                    </app-clearable>
                   </label>
                   <label>
                     <ng-container i18n="@@playerRoster.colAge">อายุ</ng-container>
@@ -149,11 +151,15 @@
                   </label>
                   <label>
                     <ng-container i18n="@@playerRoster.colEmail">อีเมล</ng-container>
-                    <input type="email" [ngModel]="editEmail()" (ngModelChange)="editEmail.set($event)" name="editEmail-{{ player.id }}" />
+                    <app-clearable>
+                      <input type="email" [ngModel]="editEmail()" (ngModelChange)="editEmail.set($event)" name="editEmail-{{ player.id }}" />
+                    </app-clearable>
                   </label>
                   <label>
                     <ng-container i18n="@@playerRoster.colPhone">เบอร์โทร</ng-container>
-                    <input type="tel" [ngModel]="editPhone()" (ngModelChange)="editPhone.set($event)" name="editPhone-{{ player.id }}" />
+                    <app-clearable>
+                      <input type="tel" [ngModel]="editPhone()" (ngModelChange)="editPhone.set($event)" name="editPhone-{{ player.id }}" />
+                    </app-clearable>
                   </label>
                   <div class="roster-actions">
                     @if (editError()) {

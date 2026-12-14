@@ -51,6 +51,20 @@ describe('PlayerSearchField', () => {
     return event;
   }
 
+  it('clearing the search keeps the row editor open', async () => {
+    fixture.detectChanges();
+    await type('ม');
+    const button = el().querySelector<HTMLButtonElement>('button[data-clear]')!;
+    const down = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    button.dispatchEvent(down);
+    button.click();
+    fixture.detectChanges();
+    expect(down.defaultPrevented).toBe(true);
+    expect(input().value).toBe('');
+    expect(options()).toEqual([]);
+    expect(cancels).toBe(0);
+  });
+
   it('shows ranked candidates as the host types', async () => {
     fixture.detectChanges();
     await type('ม');

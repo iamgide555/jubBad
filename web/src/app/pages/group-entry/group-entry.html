@@ -378,25 +378,27 @@
       <label for="manual-add-input" i18n="@@entry.manualAddLabel"
         >เพิ่มผู้เล่นด้วยตนเอง</label
       >
-      <input
-        #manualInput
-        id="manual-add-input"
-        type="text"
-        role="combobox"
-        aria-autocomplete="list"
-        aria-controls="manual-suggestions"
-        autocomplete="off"
-        [attr.aria-expanded]="manualShowSuggestions()"
-        [attr.aria-activedescendant]="activeOptionId()"
-        [ngModel]="manualQuery()"
-        (ngModelChange)="onManualQueryChange($event)"
-        (keydown)="onManualKeydown($event)"
-        (focus)="onManualFocus()"
-        (blur)="onManualBlur()"
-        [attr.disabled]="isSubmitting() || null"
-        i18n-placeholder="@@entry.manualAddPlaceholder"
-        placeholder="ค้นหาชื่อผู้เล่น หรือพิมพ์ชื่อใหม่"
-      />
+      <app-clearable>
+        <input
+          #manualInput
+          id="manual-add-input"
+          type="text"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-controls="manual-suggestions"
+          autocomplete="off"
+          [attr.aria-expanded]="manualShowSuggestions()"
+          [attr.aria-activedescendant]="activeOptionId()"
+          [ngModel]="manualQuery()"
+          (ngModelChange)="onManualQueryChange($event)"
+          (keydown)="onManualKeydown($event)"
+          (focus)="onManualFocus()"
+          (blur)="onManualBlur()"
+          [attr.disabled]="isSubmitting() || null"
+          i18n-placeholder="@@entry.manualAddPlaceholder"
+          placeholder="ค้นหาชื่อผู้เล่น หรือพิมพ์ชื่อใหม่"
+        />
+      </app-clearable>
 
       <!-- Screen-reader-only: result count as the host types, and the
            added/removed confirmation once an action completes. Two separate

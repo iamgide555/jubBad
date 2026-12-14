@@ -20,19 +20,21 @@
   } @else {
   <form class="create-form" (ngSubmit)="submit()" novalidate>
     <label for="group-name" i18n="@@entry.groupName">ชื่อก๊วน</label>
-    <input
-      #nameInput
-      id="group-name"
-      name="groupName"
-      type="text"
-      autocomplete="off"
-      [ngModel]="name()"
-      (ngModelChange)="onNameChange($event)"
-      [attr.aria-invalid]="error() ? true : null"
-      [attr.aria-describedby]="error() ? 'group-name-error' : null"
-      i18n-placeholder="@@entry.groupNamePlaceholder"
-      placeholder="เช่น ก๊วนอังคาร"
-    />
+    <app-clearable>
+      <input
+        #nameInput
+        id="group-name"
+        name="groupName"
+        type="text"
+        autocomplete="off"
+        [ngModel]="name()"
+        (ngModelChange)="onNameChange($event)"
+        [attr.aria-invalid]="error() ? true : null"
+        [attr.aria-describedby]="error() ? 'group-name-error' : null"
+        i18n-placeholder="@@entry.groupNamePlaceholder"
+        placeholder="เช่น ก๊วนอังคาร"
+      />
+    </app-clearable>
     @if (error() && errorIsPlan()) {
       <p id="group-name-error" class="notice" role="status">{{ error() }}</p>
     } @else if (error()) {

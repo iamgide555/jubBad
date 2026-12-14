@@ -1,23 +1,25 @@
 <div class="player-search">
-  <input
-    #field
-    [id]="idPrefix() + '-add-input'"
-    type="text"
-    role="combobox"
-    aria-autocomplete="list"
-    autocomplete="off"
-    [attr.aria-label]="label()"
-    [attr.aria-controls]="idPrefix() + '-suggestions'"
-    [attr.aria-expanded]="showSuggestions()"
-    [attr.aria-activedescendant]="activeOptionId()"
-    [ngModel]="query()"
-    (ngModelChange)="onQueryChange($event)"
-    (keydown)="onKeydown($event)"
-    (focus)="onFocus()"
-    (blur)="onBlur()"
-    [disabled]="disabled()"
-    [placeholder]="placeholder()"
-  />
+  <app-clearable>
+    <input
+      #field
+      [id]="idPrefix() + '-add-input'"
+      type="text"
+      role="combobox"
+      aria-autocomplete="list"
+      autocomplete="off"
+      [attr.aria-label]="label()"
+      [attr.aria-controls]="idPrefix() + '-suggestions'"
+      [attr.aria-expanded]="showSuggestions()"
+      [attr.aria-activedescendant]="activeOptionId()"
+      [ngModel]="query()"
+      (ngModelChange)="onQueryChange($event)"
+      (keydown)="onKeydown($event)"
+      (focus)="onFocus()"
+      (blur)="onBlur()"
+      [disabled]="disabled()"
+      [placeholder]="placeholder()"
+    />
+  </app-clearable>
 
   @if (showSuggestions()) {
     <ul class="manual-suggestions" [id]="idPrefix() + '-suggestions'" role="listbox" i18n-aria-label="@@entry.manualSuggestionsLabel" aria-label="ผลการค้นหา">

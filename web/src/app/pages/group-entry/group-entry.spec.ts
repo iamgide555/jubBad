@@ -2846,7 +2846,7 @@ describe('GroupEntry review step: rename or remove any name', () => {
     fixture.detectChanges();
   }
 
-  const optionTexts = () => [...el().querySelectorAll<HTMLElement>('#rename-add-input ~ ul [role="option"]')].map((o) => o.textContent?.trim());
+  const optionTexts = () => [...el().querySelectorAll<HTMLElement>('#rename-suggestions [role="option"]')].map((o) => o.textContent?.trim());
 
   it('offers แก้ชื่อ and นำออก on a parsed row, and the same on a waitlist row', () => {
     for (const i of [0, 1, 4]) {
@@ -2913,7 +2913,7 @@ describe('GroupEntry review step: rename or remove any name', () => {
     rowButton(0, 'data-rename-row').click();
     fixture.detectChanges();
     await type('ตั้ม');
-    el().querySelector<HTMLElement>('#rename-add-input ~ ul [role="option"]')!.click();
+    el().querySelector<HTMLElement>('#rename-suggestions [role="option"]')!.click();
     fixture.detectChanges();
     expect(component.rosterReviews()[0]).toEqual({
       inputName: 'ตั้ม 19.00',
@@ -2972,7 +2972,7 @@ describe('GroupEntry review step: rename or remove any name', () => {
     rowButton(0, 'data-rename-row').click();
     fixture.detectChanges();
     await type('ตั้มม');
-    expect(el().querySelector('#rename-add-input ~ ul [role="option"]')).not.toBeNull();
+    expect(el().querySelector('#rename-suggestions [role="option"]')).not.toBeNull();
     expect(component.rosterReviews()[0].match).toEqual({ type: 'new' });
   });
 
@@ -3014,7 +3014,7 @@ describe('GroupEntry review step: rename or remove any name', () => {
     rowButton(0, 'data-rename-row').click();
     fixture.detectChanges();
     await type('ตั้ม');
-    el().querySelector<HTMLElement>('#rename-add-input ~ ul [role="option"]')!.click();
+    el().querySelector<HTMLElement>('#rename-suggestions [role="option"]')!.click();
     fixture.detectChanges();
     rowButton(4, 'data-remove-row').click();
     fixture.detectChanges();

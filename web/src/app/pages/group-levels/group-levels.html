@@ -59,18 +59,20 @@
         <ol class="level-list">
           @for (row of rows; track row.key; let i = $index) {
             <li class="level-row" [attr.data-level-row]="i">
-              <input
-                type="text"
-                class="level-name-input"
-                maxlength="40"
-                [value]="row.name"
-                [disabled]="editLocked()"
-                (input)="setName(row.key, $event)"
-                i18n-aria-label="@@levels.nameLabel"
-                aria-label="ชื่อระดับ"
-                i18n-placeholder="@@levels.namePlaceholder"
-                placeholder="ชื่อระดับ"
-              />
+              <app-clearable class="level-name-wrap">
+                <input
+                  type="text"
+                  class="level-name-input"
+                  maxlength="40"
+                  [value]="row.name"
+                  [disabled]="editLocked()"
+                  (input)="setName(row.key, $event)"
+                  i18n-aria-label="@@levels.nameLabel"
+                  aria-label="ชื่อระดับ"
+                  i18n-placeholder="@@levels.namePlaceholder"
+                  placeholder="ชื่อระดับ"
+                />
+              </app-clearable>
               <input appSelectOnFocus
                 type="text"
                 inputmode="numeric"

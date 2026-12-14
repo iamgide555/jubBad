@@ -16,6 +16,7 @@ import {
 import { LiveSessionService } from '../../../core/live-session.service';
 import { formatShuttlePriceInput, parseShuttlePriceInput } from '../../../core/shuttle-money';
 import { copyToClipboard } from '../../../core/share-link';
+import { Clearable } from '../../../shared/clearable/clearable';
 
 export interface CheckoutPlayer {
   id: string;
@@ -37,7 +38,7 @@ export interface SettledPlayer {
  */
 @Component({
   selector: 'app-early-checkout-dialog',
-  imports: [RouterLink, BillSettings],
+  imports: [RouterLink, BillSettings, Clearable],
   templateUrl: './early-checkout-dialog.html',
   styleUrl: './early-checkout-dialog.css',
 })

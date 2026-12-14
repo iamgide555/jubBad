@@ -1,24 +1,26 @@
 <div class="bank-field">
-  <input
-    #field
-    [id]="inputId()"
-    type="text"
-    role="combobox"
-    aria-autocomplete="list"
-    autocomplete="off"
-    maxlength="40"
-    [attr.aria-controls]="inputId() + '-list'"
-    [attr.aria-expanded]="expanded()"
-    [attr.aria-activedescendant]="activeOptionId()"
-    [attr.aria-invalid]="invalid() ? 'true' : null"
-    [attr.aria-describedby]="describedBy()"
-    [value]="query()"
-    (input)="onInput($any($event.target).value)"
-    (keydown)="onKeydown($event)"
-    (focus)="onFocus()"
-    (click)="onClick()"
-    (blur)="onBlur()"
-  />
+  <app-clearable>
+    <input
+      #field
+      [id]="inputId()"
+      type="text"
+      role="combobox"
+      aria-autocomplete="list"
+      autocomplete="off"
+      maxlength="40"
+      [attr.aria-controls]="inputId() + '-list'"
+      [attr.aria-expanded]="expanded()"
+      [attr.aria-activedescendant]="activeOptionId()"
+      [attr.aria-invalid]="invalid() ? 'true' : null"
+      [attr.aria-describedby]="describedBy()"
+      [value]="query()"
+      (input)="onInput($any($event.target).value)"
+      (keydown)="onKeydown($event)"
+      (focus)="onFocus()"
+      (click)="onClick()"
+      (blur)="onBlur()"
+    />
+  </app-clearable>
 
   @if (expanded()) {
     <ul class="bank-list" [id]="inputId() + '-list'" role="listbox" i18n-aria-label="@@pay.account.bankList" aria-label="รายชื่อธนาคาร">

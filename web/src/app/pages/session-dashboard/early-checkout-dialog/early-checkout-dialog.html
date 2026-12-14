@@ -9,17 +9,19 @@
           <p class="muted" i18n="@@checkout.noPlayers">ไม่มีใครให้เช็คเอาต์</p>
         } @else {
           @if (showSearch()) {
-            <input
-              type="search"
-              class="player-search"
-              data-checkout-search
-              [value]="query()"
-              (input)="onQuery($event)"
-              i18n-aria-label="@@checkout.searchLabel"
-              aria-label="ค้นหาชื่อ"
-              i18n-placeholder="@@checkout.searchPlaceholder"
-              placeholder="ค้นหาชื่อ"
-            />
+            <app-clearable>
+              <input
+                type="text"
+                class="player-search"
+                data-checkout-search
+                [value]="query()"
+                (input)="onQuery($event)"
+                i18n-aria-label="@@checkout.searchLabel"
+                aria-label="ค้นหาชื่อ"
+                i18n-placeholder="@@checkout.searchPlaceholder"
+                placeholder="ค้นหาชื่อ"
+              />
+            </app-clearable>
           }
           @if (visiblePlayers().length === 0) {
             <p class="muted" data-no-match i18n="@@checkout.noMatch">ไม่พบชื่อนี้</p>

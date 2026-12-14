@@ -5,6 +5,7 @@ import { LevelPicker } from '../level-picker/level-picker';
 import type { GroupLevelsResponse } from '../../core/group-levels.model';
 import type { Player } from '../../../../../engines/fuzzy-match.ts';
 import type { Level } from '../../../../../engines/levels.ts';
+import { Clearable } from '../clearable/clearable';
 
 /**
  * Search-or-create sheet for adding a walk-in to a running session. Follows
@@ -15,7 +16,7 @@ import type { Level } from '../../../../../engines/levels.ts';
  */
 @Component({
   selector: 'app-add-walk-in-dialog',
-  imports: [FormsModule, LevelPicker],
+  imports: [FormsModule, LevelPicker, Clearable],
   templateUrl: './add-walk-in-dialog.html',
   styleUrl: './add-walk-in-dialog.css',
 })

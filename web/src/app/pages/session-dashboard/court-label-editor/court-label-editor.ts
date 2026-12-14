@@ -2,6 +2,7 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { labelForCourt } from '../../../core/court-label';
 import { LiveSessionService } from '../../../core/live-session.service';
 import { Icon } from '../../../shared/icon/icon';
+import { Clearable } from '../../../shared/clearable/clearable';
 
 /**
  * Renames one court for this session. Only the control — the host places the
@@ -10,7 +11,7 @@ import { Icon } from '../../../shared/icon/icon';
  */
 @Component({
   selector: 'app-court-label-editor',
-  imports: [Icon],
+  imports: [Icon, Clearable],
   templateUrl: './court-label-editor.html',
   styleUrl: './court-label-editor.css',
 })

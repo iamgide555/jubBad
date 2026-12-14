@@ -1,6 +1,7 @@
 import { Component, DestroyRef, effect, inject, model, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { VenueService, type VenueOption } from '../../core/venue.service';
+import { Clearable } from '../clearable/clearable';
 
 const DEBOUNCE_MS = 250;
 
@@ -12,7 +13,7 @@ const DEBOUNCE_MS = 250;
  */
 @Component({
   selector: 'app-venue-search',
-  imports: [FormsModule],
+  imports: [FormsModule, Clearable],
   templateUrl: './venue-search.html',
   styleUrl: './venue-search.css',
 })

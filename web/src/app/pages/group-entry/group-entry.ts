@@ -36,6 +36,7 @@ import { similarity, type Player } from '../../../../../engines/fuzzy-match.ts';
 import type { Level } from '../../../../../engines/levels.ts';
 import { levelsErrorMessage, type GroupLevelsResponse } from '../../core/group-levels.model';
 import { SelectOnFocus } from '../../shared/select-on-focus/select-on-focus';
+import { Clearable } from '../../shared/clearable/clearable';
 
 /** Local calendar date as `YYYY-MM-DD` — `Date#toISOString` reads UTC, which
  *  rolls over a day early/late for anyone west/east of it in the evening,
@@ -57,7 +58,7 @@ const UNDO_MS = 8000;
 
 @Component({
   selector: 'app-group-entry',
-  imports: [FormsModule, RouterLink, NgTemplateOutlet, PressDirective, RevealDirective, Icon, LevelPicker, PlayerSearchField, VenueSearch, PlanNotice, SelectOnFocus],
+  imports: [FormsModule, RouterLink, NgTemplateOutlet, PressDirective, RevealDirective, Icon, LevelPicker, PlayerSearchField, VenueSearch, PlanNotice, SelectOnFocus, Clearable],
   templateUrl: './group-entry.html',
   styleUrl: './group-entry.css',
 })

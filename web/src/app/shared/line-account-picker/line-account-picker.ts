@@ -2,6 +2,7 @@ import { Component, ElementRef, LOCALE_ID, computed, inject, input, output, sign
 import { formatPostedAt } from '../../core/line.model';
 import type { LineAccountRow } from '../../core/line-accounts.service';
 import { LineAvatar } from '../line-avatar/line-avatar';
+import { Clearable } from '../clearable/clearable';
 
 /**
  * Pick one LINE account to link to a player. HTTP-free, like AddRuleDialog: the caller passes the accounts that are
@@ -9,7 +10,7 @@ import { LineAvatar } from '../line-avatar/line-avatar';
  */
 @Component({
   selector: 'app-line-account-picker',
-  imports: [LineAvatar],
+  imports: [LineAvatar, Clearable],
   templateUrl: './line-account-picker.html',
   styleUrl: './line-account-picker.css',
 })

@@ -45,6 +45,18 @@ describe('VenueSearch', () => {
     vi.useRealTimers();
   });
 
+  it('clearing empties the venue value and its suggestions', () => {
+    type('สนาม');
+    vi.advanceTimersByTime(250);
+    requests()[0].flush({ exact: null, suggestions: [{ id: 'v1', displayName: 'สนามแบด' }] });
+    fixture.detectChanges();
+    expect(options()).toHaveLength(1);
+    fixture.nativeElement.querySelector('button[data-clear]').click();
+    fixture.detectChanges();
+    expect(host.venue()).toBe('');
+    expect(options()).toEqual([]);
+  });
+
   it('updates the bound value on every keystroke, before any search', () => {
     type('ki');
     expect(host.venue()).toBe('ki');

@@ -35,3 +35,30 @@ describe('number fields', () => {
     });
   }
 });
+
+/** Text boxes: template -> how many carry the × wrapper. */
+const CLEAR: Record<string, number> = {
+  'shared/player-search-field/player-search-field.html': 1,
+  'pages/group-entry/group-entry.html': 1,
+  'shared/add-walk-in-dialog/add-walk-in-dialog.html': 1,
+  'pages/session-dashboard/early-checkout-dialog/early-checkout-dialog.html': 1,
+  'shared/add-rule-dialog/add-rule-dialog.html': 1,
+  'shared/line-account-picker/line-account-picker.html': 1,
+  'shared/venue-search/venue-search.html': 1,
+  'shared/bank-field/bank-field.html': 1,
+  'pages/session-dashboard/court-label-editor/court-label-editor.html': 1,
+  'pages/group-create/group-create.html': 1,
+  'pages/group-settings-detail/group-settings-detail.html': 1,
+  'pages/group-levels/group-levels.html': 1,
+  'pages/player-roster/player-roster.html': 3,
+  'pages/group-settings-detail/pay-account-panel/pay-account-panel.html': 2,
+  'shared/payment-panel/payment-panel.html': 2,
+};
+
+describe('text fields', () => {
+  for (const [path, count] of Object.entries(CLEAR)) {
+    it(`${path} has a clear button`, () => {
+      expect(read(path).match(/<app-clearable\b/g)?.length ?? 0).toBe(count);
+    });
+  }
+});

@@ -5,16 +5,18 @@
       <fieldset class="player-picker" [disabled]="saving()">
         <legend i18n="@@addRule.playersLegend">ผู้เล่น (เลือก 2 คน)</legend>
         @if (showFilter()) {
-          <input
-            type="text"
-            class="player-filter"
-            name="playerFilter"
-            autocomplete="off"
-            [attr.aria-label]="filterLabel"
-            [placeholder]="filterLabel"
-            [value]="query()"
-            (input)="query.set($any($event.target).value)"
-          />
+          <app-clearable>
+            <input
+              type="text"
+              class="player-filter"
+              name="playerFilter"
+              autocomplete="off"
+              [attr.aria-label]="filterLabel"
+              [placeholder]="filterLabel"
+              [value]="query()"
+              (input)="query.set($any($event.target).value)"
+            />
+          </app-clearable>
         }
         <div class="player-chips" [class.is-filtered]="showFilter()">
           @for (p of visiblePlayers(); track p.id) {

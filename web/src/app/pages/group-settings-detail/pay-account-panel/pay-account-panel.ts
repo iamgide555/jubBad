@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import { PayAccountService, type PayAccount } from '../../../core/pay-account.service';
 import { BankField } from '../../../shared/bank-field/bank-field';
 import { CollectorPicker } from '../../../shared/collector-picker/collector-picker';
+import { Clearable } from '../../../shared/clearable/clearable';
 
 /** Digits, spaces and dashes, 6-20 characters, at least 6 of them digits: mirrors the server. */
 const NUMBER_PATTERN = /^[0-9 -]{6,20}$/;
@@ -20,7 +21,7 @@ const MIN_DIGITS = 6;
  */
 @Component({
   selector: 'app-pay-account-panel',
-  imports: [BankField, CollectorPicker],
+  imports: [BankField, CollectorPicker, Clearable],
   templateUrl: './pay-account-panel.html',
   styleUrl: './pay-account-panel.css',
 })

@@ -185,7 +185,7 @@ describe('LineHostRosterService receive and choose', () => {
       const { userId, line } = await host();
       const code = await group(userId, 'ก๊วนพฤหัส');
       const id = messageId();
-      const postedAt = new Date('2026-10-28T11:00:00Z');
+      const postedAt = new Date(Date.now() - 60 * MINUTE);
       const reply = await service.receive({ lineUserId: line, lineMessageId: id, text: ROSTER, postedAt });
       expect(text(reply)).toContain('ก๊วนพฤหัส');
       const row = await prisma.lineRosterMessage.findUniqueOrThrow({ where: { lineMessageId: id } });
@@ -226,7 +226,7 @@ describe('LineHostRosterService receive and choose', () => {
       const a = await group(userId, 'ก๊วน A', new Date(Date.now() - 2 * DAY));
       const b = await group(userId, 'ก๊วน B', new Date(Date.now() - DAY));
       const id = messageId();
-      const postedAt = new Date('2026-10-28T11:00:00Z');
+      const postedAt = new Date(Date.now() - 60 * MINUTE);
       const reply = await service.receive({ lineUserId: line, lineMessageId: id, text: ROSTER, postedAt });
       const picks = choices(reply);
       const pending = await prisma.linePendingRoster.findUniqueOrThrow({ where: { userId } });

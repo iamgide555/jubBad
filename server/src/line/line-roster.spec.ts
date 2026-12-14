@@ -11,6 +11,11 @@ import { LineModule } from './line.module.js';
 const ROSTER = 'ก๊วนพฤหัส 8/10/26\n19.00-21.00\n1. ตั้ม\n2. มด\n3. นก';
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
+/**
+ * A recent event time. `capture` sweeps the group right after storing, with the real clock, so a fixed calendar date
+ * makes a test delete its own row once it is 30 days old.
+ */
+const ago = (ms: number) => new Date(Date.now() - ms);
 
 describe('LineRosterService capture, edit, unsend and purge', () => {
   const fakeClient = { reply: vi.fn(), groupName: vi.fn(), memberProfile: vi.fn(), leave: vi.fn() };
@@ -64,7 +69,7 @@ describe('LineRosterService capture, edit, unsend and purge', () => {
   describe('capture', () => {
     it('stores a roster from a linked, paid group with the sender name and the event time', async () => {
       const { code, lineGroupId } = await linkedGroup();
-      const postedAt = new Date('2026-10-26T11:42:00Z');
+      const postedAt = ago(HOUR);
       const id = messageId();
       const result = await roster.capture({ lineGroupId, lineMessageId: id, text: ROSTER, senderUserId: 'U1', postedAt });
       expect(result).toBe('stored');
@@ -149,7 +154,7 @@ describe('LineRosterService capture, edit, unsend and purge', () => {
       it("capturing a roster records the sender in the group's LINE accounts with name and avatar", async () => {
         const { code, lineGroupId } = await linkedGroup();
         const senderUserId = sender();
-        const postedAt = new Date('2026-10-26T11:42:00Z');
+        const postedAt = ago(HOUR);
         await roster.capture({ lineGroupId, lineMessageId: messageId(), text: ROSTER, senderUserId, postedAt });
         const row = await membership(code, senderUserId);
         expect(row).toMatchObject({
@@ -224,8 +229,8 @@ describe('LineRosterService capture, edit, unsend and purge', () => {
 
     it('decides newest by the LINE event time, not arrival order', async () => {
       const { code, lineGroupId } = await linkedGroup();
-      const t1 = new Date('2026-10-26T10:00:00Z');
-      const t2 = new Date('2026-10-26T11:00:00Z');
+      const t1 = ago(2 * HOUR);
+      const t2 = ago(HOUR);
       await roster.capture({ lineGroupId, lineMessageId: messageId(), text: `${ROSTER}\n4. B`, senderUserId: 'U1', postedAt: t2 });
       await roster.capture({ lineGroupId, lineMessageId: messageId(), text: ROSTER, senderUserId: 'U1', postedAt: t1 });
       const newest = await prisma.lineRosterMessage.findFirstOrThrow({ where: { groupId: code }, orderBy: { postedAt: 'desc' } });
@@ -237,11 +242,11 @@ describe('LineRosterService capture, edit, unsend and purge', () => {
     it('replaces the stored text and keeps the original time', async () => {
       const { code, lineGroupId } = await linkedGroup();
       const id = messageId();
-      const postedAt = new Date('2026-10-26T10:00:00Z');
+      const postedAt = ago(3 * HOUR);
       await roster.capture({ lineGroupId, lineMessageId: id, text: ROSTER, senderUserId: 'U1', postedAt });
       const edited = `${ROSTER}\n4. แมว`;
       const result = await roster.edit({
-        lineGroupId, lineMessageId: id, text: edited, senderUserId: 'U1', postedAt: new Date('2026-10-26T12:00:00Z'),
+        lineGroupId, lineMessageId: id, text: edited, senderUserId: 'U1', postedAt: ago(HOUR),
       });
       expect(result).toBe('updated');
       const row = await prisma.lineRosterMessage.findUniqueOrThrow({ where: { lineMessageId: id } });
@@ -262,7 +267,7 @@ describe('LineRosterService capture, edit, unsend and purge', () => {
     it('stores a never-stored message that was edited into a roster, with the event time', async () => {
       const { lineGroupId } = await linkedGroup();
       const id = messageId();
-      const at = new Date('2026-10-26T13:00:00Z');
+      const at = ago(HOUR);
       const result = await roster.edit({ lineGroupId, lineMessageId: id, text: ROSTER, senderUserId: 'U2', postedAt: at });
       expect(result).toBe('stored');
       const row = await prisma.lineRosterMessage.findUniqueOrThrow({ where: { lineMessageId: id } });

@@ -1003,6 +1003,7 @@ app-clearable > button[data-clear] {
   padding: 0;
   background: transparent;
   color: var(--ink-soft);
+  box-shadow: none; /* every button gets a shadow; this one sits inside a box */
 }
 
 app-clearable:has(> input:placeholder-shown) > button[data-clear],

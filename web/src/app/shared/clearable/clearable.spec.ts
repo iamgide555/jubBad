@@ -20,7 +20,7 @@ describe('Clearable', () => {
   let button: HTMLButtonElement;
 
   beforeEach(async () => {
-    // Buffer composition the way Angular does on Android.
+    // Buffer composition the way Angular does everywhere but Android (iPhone, desktop).
     TestBed.configureTestingModule({
       providers: [{ provide: COMPOSITION_BUFFER_MODE, useValue: true }],
     });

@@ -39,7 +39,8 @@ export class Clearable implements AfterContentChecked {
     const field = this.field();
     if (!field) return;
     field.value = '';
-    // Angular buffers input while an Android keyboard is composing; end that first.
+    // Except on Android, Angular holds input back while a keyboard is composing; end that first.
+    // There ngModel may then hear '' twice, which every caller tolerates.
     field.dispatchEvent(new Event('compositionend'));
     field.dispatchEvent(new Event('input', { bubbles: true }));
     field.focus();

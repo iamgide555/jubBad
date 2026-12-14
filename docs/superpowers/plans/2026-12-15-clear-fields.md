@@ -55,13 +55,13 @@
 - Produces: `export class SelectOnFocus`, selector `[appSelectOnFocus]`, no inputs or outputs.
 - Produces: the coverage spec, which Task 3 extends.
 
-- [ ] **Step 1: Create the branch**
+- [x] **Step 1: Create the branch**
 
 ```bash
 git checkout -b feat/clear-fields
 ```
 
-- [ ] **Step 2: Write the failing directive test**
+- [x] **Step 2: Write the failing directive test**
 
 Host template: `<input type="text" value="21" appSelectOnFocus /><input type="number" value="15" appSelectOnFocus />`, attached to the document.
 
@@ -92,7 +92,7 @@ it('keeps the selection through the first tap, then lets a second tap place the 
 });
 ```
 
-- [ ] **Step 3: Write the failing coverage test**
+- [x] **Step 3: Write the failing coverage test**
 
 Read templates through `process.getBuiltinModule('node:fs')`, the way `src/styles.contrast.spec.ts:17-28` does (the test tsconfig has no Node typings).
 
@@ -108,23 +108,23 @@ for (const [path, count] of Object.entries(SELECT)) {
 }
 ```
 
-- [ ] **Step 4: Run both and verify they fail**
+- [x] **Step 4: Run both and verify they fail**
 
 Run: `npm test -- --watch=false`
 Expected: FAIL, cannot resolve `./select-on-focus`; coverage counts are 0.
 
-- [ ] **Step 5: Implement `SelectOnFocus`**
+- [x] **Step 5: Implement `SelectOnFocus`**
 
 On `focus`: `setTimeout`, then `select()` if the element is still `document.activeElement` (iOS Safari drops a synchronous select). On `mousedown`: remember whether the element was not yet focused. On `mouseup`: if it was, `preventDefault()` once and forget.
 
-- [ ] **Step 6: Apply the attribute and imports per the table**
+- [x] **Step 6: Apply the attribute and imports per the table**
 
-- [ ] **Step 7: Run the tests**
+- [x] **Step 7: Run the tests**
 
 Run: `npm test -- --watch=false`
 Expected: PASS, whole suite.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add src/app
@@ -143,7 +143,7 @@ git commit -m "feat(web): select the whole value when a number box is focused"
 **Interfaces:**
 - Produces: `export class Clearable`, selector `app-clearable`, no inputs or outputs. Usage: `<app-clearable><input ... /></app-clearable>`, exactly one projected input. The button is `button[data-clear]`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Host: one `app-clearable` around `<input [ngModel]="name()" (ngModelChange)="name.set($event)" (blur)="blurs = blurs + 1">`, attached to the document. Provide `{ provide: COMPOSITION_BUFFER_MODE, useValue: true }` to act like Android.
 
@@ -180,12 +180,12 @@ it('gives an input with no placeholder a blank one, so CSS can tell it is empty'
 });
 ```
 
-- [ ] **Step 2: Run and verify they fail**
+- [x] **Step 2: Run and verify they fail**
 
 Run: `npm test -- --watch=false --include='**/clearable.spec.ts'`
 Expected: FAIL, cannot resolve `./clearable`.
 
-- [ ] **Step 3: Implement `Clearable`**
+- [x] **Step 3: Implement `Clearable`**
 
 Inline template: `<ng-content />` then the button holding `<app-icon name="close" [size]="16" />`, with `(mousedown)="$event.preventDefault()"`. Find the input with `host.nativeElement.querySelector('input')`. In `ngAfterContentChecked`, set `placeholder = ' '` when it is empty.
 
@@ -200,7 +200,7 @@ clear(): void {
 }
 ```
 
-- [ ] **Step 4: Add the global styles to `styles.css`**
+- [x] **Step 4: Add the global styles to `styles.css`**
 
 - `app-clearable`: `display: block; position: relative; flex: 1 1 auto; min-width: 0`
 - `app-clearable > input`: `padding-right: var(--tap)`
@@ -208,16 +208,16 @@ clear(): void {
 - hidden under `app-clearable:has(> input:placeholder-shown)` and `app-clearable:has(> input:disabled)`
 - `label > app-clearable`: `margin-top: 0.35rem; font-weight: 400; color: var(--ink)` (replaces what `label > input` gave the unwrapped box)
 
-- [ ] **Step 5: Add `clearable.clear` to both XLIFF files by hand**
+- [x] **Step 5: Add `clearable.clear` to both XLIFF files by hand**
 
 Source `ล้างช่องนี้`, English target `Clear`. Follow the shape of the `password.show` unit.
 
-- [ ] **Step 6: Run the tests**
+- [x] **Step 6: Run the tests**
 
 Run: `npm test -- --watch=false`
 Expected: PASS.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add src/app/shared/clearable src/styles.css src/locale
@@ -255,7 +255,7 @@ git commit -m "feat(web): add a clear button wrapper for text fields"
 **Interfaces:**
 - Consumes: `Clearable` from `shared/clearable/clearable`, button `button[data-clear]`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 In the coverage spec, a `CLEAR` record of the paths and counts above, asserting for each that `<app-clearable` occurs `count` times.
 
@@ -281,19 +281,19 @@ it('clearing empties the venue value and its suggestions', async () => {
 });
 ```
 
-- [ ] **Step 2: Run and verify they fail**
+- [x] **Step 2: Run and verify they fail**
 
 Run: `npm test -- --watch=false`
 Expected: FAIL, no `button[data-clear]`, coverage counts 0.
 
-- [ ] **Step 3: Wrap the inputs and adjust the two stylesheets**
+- [x] **Step 3: Wrap the inputs and adjust the two stylesheets**
 
-- [ ] **Step 4: Run tests and build both locales**
+- [x] **Step 4: Run tests and build both locales**
 
 Run: `npm test -- --watch=false && npm run build`
 Expected: all PASS; build succeeds with no missing-translation warning for `clearable.clear`.
 
-- [ ] **Step 5: Check in a real browser at 390px width**
+- [x] **Step 5: Check in a real browser at 390px width**
 
 Use an isolated scratch database and unused ports; do not touch the owner's running dev servers.
 
@@ -303,7 +303,7 @@ Use an isolated scratch database and unused ports; do not touch the owner's runn
 - Score boxes: tapping a filled box selects the value, typing replaces it
 - Both themes: × is visible and has no filled-button background on hover
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/app

@@ -8,7 +8,7 @@
 
 **Tech Stack:** Angular 22 standalone components and signals, Angular vitest unit-test builder, `@angular/localize` XLIFF. No new dependency.
 
-**Spec:** `docs/superpowers/specs/2026-12-15-clear-fields-design.md`
+**Spec:** `docs/archive/specs/2026-12-15-clear-fields-design.md`
 
 ## Global Constraints
 
@@ -310,6 +310,6 @@ git add src/app
 git commit -m "feat(web): clear button on name, venue and search fields"
 ```
 
-- [ ] **Step 7: Hand the iPhone check to the owner**
+- [x] **Step 7: Hand the iPhone check to the owner**
 
 Open item until confirmed: on a real iPhone, tap a filled score box and check the number is selected. Keep the spec and this plan in place; move both to `docs/archive/` once the owner confirms.

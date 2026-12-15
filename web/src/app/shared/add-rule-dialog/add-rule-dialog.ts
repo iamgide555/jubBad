@@ -5,6 +5,7 @@ import {
   type CreatePairRuleRequest,
   type RuleKind,
 } from '../../core/pair-rule.model';
+import { Clearable } from '../clearable/clearable';
 
 /**
  * Add a pair rule from the live dashboard. Follows AddWalkInDialog's shape:
@@ -18,7 +19,7 @@ const FILTER_THRESHOLD = 8;
 
 @Component({
   selector: 'app-add-rule-dialog',
-  imports: [],
+  imports: [Clearable],
   templateUrl: './add-rule-dialog.html',
   styleUrl: './add-rule-dialog.css',
 })

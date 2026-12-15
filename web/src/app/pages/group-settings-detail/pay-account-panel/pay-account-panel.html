@@ -14,32 +14,36 @@
       </div>
       <div class="pay-field">
         <label for="pay-number" i18n="@@pay.account.number">เลขบัญชี</label>
-        <input
-          id="pay-number"
-          name="payNumber"
-          type="text"
-          inputmode="numeric"
-          autocomplete="off"
-          [value]="number()"
-          [attr.aria-invalid]="fieldErrors().number ? 'true' : null"
-          [attr.aria-describedby]="fieldErrors().number ? 'pay-number-error' : null"
-          (input)="edit('number', $any($event.target).value)"
-        />
+        <app-clearable>
+          <input
+            id="pay-number"
+            name="payNumber"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            [value]="number()"
+            [attr.aria-invalid]="fieldErrors().number ? 'true' : null"
+            [attr.aria-describedby]="fieldErrors().number ? 'pay-number-error' : null"
+            (input)="edit('number', $any($event.target).value)"
+          />
+        </app-clearable>
         @if (fieldErrors().number) { <p class="error" id="pay-number-error">{{ fieldErrors().number }}</p> }
       </div>
       <div class="pay-field">
         <label for="pay-name" i18n="@@pay.account.name">ชื่อบัญชี</label>
-        <input
-          id="pay-name"
-          name="payName"
-          type="text"
-          autocomplete="off"
-          maxlength="80"
-          [value]="name()"
-          [attr.aria-invalid]="fieldErrors().name ? 'true' : null"
-          [attr.aria-describedby]="fieldErrors().name ? 'pay-name-error' : null"
-          (input)="edit('name', $any($event.target).value)"
-        />
+        <app-clearable>
+          <input
+            id="pay-name"
+            name="payName"
+            type="text"
+            autocomplete="off"
+            maxlength="80"
+            [value]="name()"
+            [attr.aria-invalid]="fieldErrors().name ? 'true' : null"
+            [attr.aria-describedby]="fieldErrors().name ? 'pay-name-error' : null"
+            (input)="edit('name', $any($event.target).value)"
+          />
+        </app-clearable>
         @if (fieldErrors().name) { <p class="error" id="pay-name-error">{{ fieldErrors().name }}</p> }
       </div>
       @if (hasSavedAccount()) {

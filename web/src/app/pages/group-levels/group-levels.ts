@@ -16,6 +16,8 @@ import { PlanService } from '../../core/plan.service';
 import { RosterService } from '../../core/roster.service';
 import { settingsReturn } from '../../core/settings-sections';
 import { PlanLock } from '../../shared/plan-lock/plan-lock';
+import { SelectOnFocus } from '../../shared/select-on-focus/select-on-focus';
+import { Clearable } from '../../shared/clearable/clearable';
 
 /** One editable row. `id` exists only for a level already saved in a custom ladder. */
 interface DraftRow {
@@ -40,7 +42,7 @@ const MAX_NAME = 16;
  */
 @Component({
   selector: 'app-group-levels',
-  imports: [RouterLink, PlanLock, Icon],
+  imports: [RouterLink, PlanLock, Icon, SelectOnFocus, Clearable],
   templateUrl: './group-levels.html',
   styleUrl: './group-levels.css',
 })

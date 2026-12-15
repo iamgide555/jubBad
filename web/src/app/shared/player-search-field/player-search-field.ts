@@ -9,6 +9,7 @@ import {
   searchCandidates,
   type PlayerCandidate,
 } from '../../core/roster-review';
+import { Clearable } from '../clearable/clearable';
 
 /**
  * A search-or-type field for picking one player: ranked existing players first, then "add as new".
@@ -22,7 +23,7 @@ import {
  */
 @Component({
   selector: 'app-player-search-field',
-  imports: [FormsModule, Icon],
+  imports: [FormsModule, Icon, Clearable],
   templateUrl: './player-search-field.html',
   styleUrl: './player-search-field.css',
 })

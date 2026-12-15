@@ -1,4 +1,5 @@
 import { Component, ElementRef, effect, input, output, signal, untracked, viewChild } from '@angular/core';
+import { SelectOnFocus } from '../select-on-focus/select-on-focus';
 
 export interface ResultCorrection {
   winner: 'A' | 'B' | null;
@@ -14,7 +15,7 @@ export interface ResultCorrection {
  */
 @Component({
   selector: 'app-result-correction-dialog',
-  imports: [],
+  imports: [SelectOnFocus],
   templateUrl: './result-correction-dialog.html',
   styleUrl: './result-correction-dialog.css',
 })

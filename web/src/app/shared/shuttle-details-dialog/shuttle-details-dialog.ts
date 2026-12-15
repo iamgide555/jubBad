@@ -6,6 +6,7 @@ import {
   parseShuttleCountInput,
   parseShuttlePriceInput,
 } from '../../core/shuttle-money';
+import { SelectOnFocus } from '../select-on-focus/select-on-focus';
 
 export interface ShuttleDetailsPatch {
   shuttleCount?: number | null;
@@ -29,7 +30,7 @@ export interface ShuttleDetailsPatch {
  */
 @Component({
   selector: 'app-shuttle-details-dialog',
-  imports: [FormsModule],
+  imports: [FormsModule, SelectOnFocus],
   templateUrl: './shuttle-details-dialog.html',
   styleUrl: './shuttle-details-dialog.css',
 })

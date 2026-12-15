@@ -125,34 +125,38 @@
             </div>
             <div class="field">
               <label [for]="ids.number" i18n="@@pay.account.number">เลขบัญชี</label>
-              <input
-                data-field="number"
-                [id]="ids.number"
-                type="text"
-                inputmode="numeric"
-                autocomplete="off"
-                maxlength="20"
-                [attr.aria-invalid]="fieldErrors().number ? 'true' : null"
-                [attr.aria-describedby]="ids.number + '-hint' + (fieldErrors().number ? ' ' + ids.number + '-error' : '')"
-                [value]="number()"
-                (input)="edit('number', $any($event.target).value)"
-              />
+              <app-clearable>
+                <input
+                  data-field="number"
+                  [id]="ids.number"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  maxlength="20"
+                  [attr.aria-invalid]="fieldErrors().number ? 'true' : null"
+                  [attr.aria-describedby]="ids.number + '-hint' + (fieldErrors().number ? ' ' + ids.number + '-error' : '')"
+                  [value]="number()"
+                  (input)="edit('number', $any($event.target).value)"
+                />
+              </app-clearable>
               <p class="muted field-hint" [id]="ids.number + '-hint'" i18n="@@pay.card.numberHint">ตัวเลขอย่างน้อย 6 หลัก เว้นวรรคหรือใส่ขีดได้ รวมไม่เกิน 20 ตัวอักษร</p>
               @if (fieldErrors().number) { <p class="error field-error" [id]="ids.number + '-error'">{{ fieldErrors().number }}</p> }
             </div>
             <div class="field">
               <label [for]="ids.name" i18n="@@pay.account.name">ชื่อบัญชี</label>
-              <input
-                data-field="name"
-                [id]="ids.name"
-                type="text"
-                autocomplete="off"
-                maxlength="80"
-                [attr.aria-invalid]="fieldErrors().name ? 'true' : null"
-                [attr.aria-describedby]="fieldErrors().name ? ids.name + '-error' : null"
-                [value]="name()"
-                (input)="edit('name', $any($event.target).value)"
-              />
+              <app-clearable>
+                <input
+                  data-field="name"
+                  [id]="ids.name"
+                  type="text"
+                  autocomplete="off"
+                  maxlength="80"
+                  [attr.aria-invalid]="fieldErrors().name ? 'true' : null"
+                  [attr.aria-describedby]="fieldErrors().name ? ids.name + '-error' : null"
+                  [value]="name()"
+                  (input)="edit('name', $any($event.target).value)"
+                />
+              </app-clearable>
               @if (fieldErrors().name) { <p class="error field-error" [id]="ids.name + '-error'">{{ fieldErrors().name }}</p> }
             </div>
             @if (differsFromGroup()) {

@@ -22,6 +22,10 @@
 .player-filter {
   width: 100%;
   min-height: var(--tap);
+}
+
+/* On the wrapper, not the input, so the × stays as tall as the box. */
+app-clearable {
   margin-bottom: var(--space-1);
 }
 

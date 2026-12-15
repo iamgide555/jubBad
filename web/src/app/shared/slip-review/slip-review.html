@@ -163,7 +163,7 @@
             <p class="muted retention" i18n="@@slipReview.retention">รูปสลิปเก็บไว้จนปิดการเก็บเงิน หรือไม่เกิน 30 วัน</p>
             <div class="reviewed-amount">
               <label [for]="uid + '-amount' + i" i18n="@@slipReview.reviewedAmount">ยอดที่ตรวจจากสลิป (บาท)</label>
-              <input [id]="uid + '-amount' + i" data-reviewed-amount type="text" inputmode="decimal" [value]="c.reviewedAmount" [disabled]="closed() || busy().has('w:' + c.slip.id)" (input)="setAmount(c, $any($event.target).value)" />
+              <input appSelectOnFocus [id]="uid + '-amount' + i" data-reviewed-amount type="text" inputmode="decimal" [value]="c.reviewedAmount" [disabled]="closed() || busy().has('w:' + c.slip.id)" (input)="setAmount(c, $any($event.target).value)" />
               <p class="muted" i18n="@@slipReview.reviewAmountHint">ตรวจยอดจากรูปก่อนยืนยัน แก้ไขได้หากอ่านยอดผิด</p>
             </div>
 

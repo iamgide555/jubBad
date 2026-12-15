@@ -10,6 +10,7 @@ import { RosterService } from '../../core/roster.service';
 import { findOwnDuplicate, sameGroupName, type OwnGroupRow } from '../../core/group-name';
 import { PressDirective } from '../../core/motion/press.directive';
 import { Icon } from '../../shared/icon/icon';
+import { Clearable } from '../../shared/clearable/clearable';
 
 /**
  * Name-only group creation. Saving here is the whole step: no roster, no
@@ -18,7 +19,7 @@ import { Icon } from '../../shared/icon/icon';
  */
 @Component({
   selector: 'app-group-create',
-  imports: [FormsModule, RouterLink, PressDirective, Icon, PlanLock],
+  imports: [FormsModule, RouterLink, PressDirective, Icon, PlanLock, Clearable],
   templateUrl: './group-create.html',
   styleUrl: './group-create.css',
 })

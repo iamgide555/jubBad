@@ -5,16 +5,18 @@
       @if (accounts().length === 0) {
         <p class="muted" data-empty i18n="@@lineAccountPicker.empty">ยังไม่มีบัญชี LINE ที่ยังไม่ได้ผูก</p>
       } @else {
-        <input
-          type="text"
-          class="account-filter"
-          name="accountFilter"
-          autocomplete="off"
-          [attr.aria-label]="filterLabel"
-          [placeholder]="filterLabel"
-          [value]="query()"
-          (input)="query.set($any($event.target).value)"
-        />
+        <app-clearable>
+          <input
+            type="text"
+            class="account-filter"
+            name="accountFilter"
+            autocomplete="off"
+            [attr.aria-label]="filterLabel"
+            [placeholder]="filterLabel"
+            [value]="query()"
+            (input)="query.set($any($event.target).value)"
+          />
+        </app-clearable>
         <ul class="account-list">
           @for (a of visible(); track a.id) {
             <li>

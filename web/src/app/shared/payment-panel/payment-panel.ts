@@ -24,6 +24,7 @@ import { CollectorPicker } from '../collector-picker/collector-picker';
 import { Icon } from '../icon/icon';
 import { PaymentCalculation } from '../payment-calculation/payment-calculation';
 import type { BillResponse } from '../../core/bill.model';
+import { Clearable } from '../clearable/clearable';
 
 type Field = keyof PayAccount;
 
@@ -101,7 +102,7 @@ const PRIMARY = '[data-send], [data-dm-send], [data-confirm]';
  */
 @Component({
   selector: 'app-payment-panel',
-  imports: [BankField, CollectorPicker, Icon, RouterLink, PaymentCalculation],
+  imports: [BankField, CollectorPicker, Icon, RouterLink, PaymentCalculation, Clearable],
   templateUrl: './payment-panel.html',
   styleUrl: './payment-panel.css',
 })

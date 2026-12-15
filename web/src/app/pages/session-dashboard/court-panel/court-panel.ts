@@ -17,6 +17,7 @@ import { labelForCourt } from '../../../core/court-label';
 import { CourtLabelEditor } from '../court-label-editor/court-label-editor';
 import { ShuttlePickerDialog } from '../../../shared/shuttle-picker-dialog/shuttle-picker-dialog';
 import { lastShuttleFor, pickableShuttles, type ShuttleChoice, type ShuttleRef } from '../../../core/shuttle.model';
+import { SelectOnFocus } from '../../../shared/select-on-focus/select-on-focus';
 
 /** Past this many elapsed minutes, the timer flags the court as likely
  *  overrun — almost always a score that was never submitted. */
@@ -33,7 +34,7 @@ interface SeatView {
 
 @Component({
   selector: 'app-court-panel',
-  imports: [FormsModule, PressDirective, Icon, CourtLabelEditor, ShuttlePickerDialog, PlanLock],
+  imports: [FormsModule, PressDirective, Icon, CourtLabelEditor, ShuttlePickerDialog, PlanLock, SelectOnFocus],
   templateUrl: './court-panel.html',
   styleUrl: './court-panel.css',
 })

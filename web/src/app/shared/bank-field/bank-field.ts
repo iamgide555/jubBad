@@ -1,5 +1,6 @@
 import { Component, ElementRef, computed, input, linkedSignal, output, signal, viewChild } from '@angular/core';
 import { searchBanks, type ThaiBank } from '../../core/thai-banks';
+import { Clearable } from '../clearable/clearable';
 
 /**
  * A bank name field: the full list opens on focus or a tap (twelve big tap rows beat typing on a phone)
@@ -13,6 +14,7 @@ import { searchBanks, type ThaiBank } from '../../core/thai-banks';
  */
 @Component({
   selector: 'app-bank-field',
+  imports: [Clearable],
   templateUrl: './bank-field.html',
   styleUrl: './bank-field.css',
 })

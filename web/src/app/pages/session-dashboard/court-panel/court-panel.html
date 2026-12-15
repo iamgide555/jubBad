@@ -271,10 +271,10 @@
                twice the height of its neighbours. -->
           <div class="result-grid">
             <label class="sr-only" [attr.for]="'scoreA-' + courtNumber()" i18n="@@court.scoreA">คะแนนทีม A</label>
-            <input class="score-a" [attr.id]="'scoreA-' + courtNumber()" type="number" min="0" [ngModel]="scoreA()" (ngModelChange)="scoreA.set($event)" placeholder="0" />
+            <input appSelectOnFocus class="score-a" [attr.id]="'scoreA-' + courtNumber()" type="number" min="0" [ngModel]="scoreA()" (ngModelChange)="scoreA.set($event)" placeholder="0" />
             <span class="score-sep">–</span>
             <label class="sr-only" [attr.for]="'scoreB-' + courtNumber()" i18n="@@court.scoreB">คะแนนทีม B</label>
-            <input class="score-b" [attr.id]="'scoreB-' + courtNumber()" type="number" min="0" [ngModel]="scoreB()" (ngModelChange)="scoreB.set($event)" placeholder="0" />
+            <input appSelectOnFocus class="score-b" [attr.id]="'scoreB-' + courtNumber()" type="number" min="0" [ngModel]="scoreB()" (ngModelChange)="scoreB.set($event)" placeholder="0" />
             <button type="button" class="win win-a" [disabled]="busy()" [attr.aria-label]="wonLabel(aNames)" (click)="finish('A')" i18n="@@court.won">ชนะ</button>
             <button type="button" class="win win-b" [disabled]="busy()" [attr.aria-label]="wonLabel(bNames)" (click)="finish('B')" i18n="@@court.won">ชนะ</button>
           </div>

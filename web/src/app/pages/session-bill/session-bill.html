@@ -208,7 +208,7 @@
                   (click)="toggleAbsent(r.playerId)" i18n="@@bill.absentChip">ไม่มา</button>
               }
               <label class="money-field override">
-                <input type="text" inputmode="decimal" i18n-placeholder="@@bill.overridePlaceholder" placeholder="แก้ยอด"
+                <input appSelectOnFocus type="text" inputmode="decimal" i18n-placeholder="@@bill.overridePlaceholder" placeholder="แก้ยอด"
                   i18n-aria-label="@@bill.overrideLabel" aria-label="แก้ยอดเอง"
                   [value]="overrideText(r.playerId)" (change)="onOverride(r.playerId, $any($event.target).value)" />
                 <span class="money-suffix">฿</span>

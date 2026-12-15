@@ -54,9 +54,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-.level-name-input {
+.level-name-wrap {
   flex: 1 1 8rem;
-  min-width: 0;
+}
+
+.level-name-input {
   min-height: var(--tap);
 }
 

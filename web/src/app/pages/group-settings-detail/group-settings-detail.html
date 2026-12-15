@@ -191,7 +191,9 @@
           <form class="rename" (ngSubmit)="rename()" novalidate>
             <label for="rename-input" i18n="@@entry.groupName">ชื่อก๊วน</label>
             <div class="rename-row">
-              <input id="rename-input" name="rename" type="text" autocomplete="off" [ngModel]="renameDraft()" (ngModelChange)="renameDraft.set($event); renameDuplicateOf.set(null)" [disabled]="renaming()" />
+              <app-clearable>
+                <input id="rename-input" name="rename" type="text" autocomplete="off" [ngModel]="renameDraft()" (ngModelChange)="renameDraft.set($event); renameDuplicateOf.set(null)" [disabled]="renaming()" />
+              </app-clearable>
               <button type="submit" class="ghost" [disabled]="renaming()" i18n="@@group.saveName">บันทึกชื่อ</button>
             </div>
             @if (renameError()) {

@@ -75,6 +75,42 @@ describe('GroupSettingsDetail', () => {
     });
   });
 
+  describe('game length', () => {
+    const choice = (n: number) => el().querySelector<HTMLButtonElement>(`[data-game-points="${n}"]`)!;
+    const url = `${B}/groups/group1/game-points`;
+    async function openGame(gamePoints: number) {
+      await open('game');
+      httpMock.expectOne(url).flush({ gamePoints });
+      await settle();
+    }
+
+    it('marks the saved length', async () => {
+      await openGame(15);
+      expect(choice(15).getAttribute('aria-pressed')).toBe('true');
+      expect(choice(21).getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('saves a new length and marks it once the server confirms', async () => {
+      await openGame(21);
+      choice(11).click();
+      const req = httpMock.expectOne({ url, method: 'POST' });
+      expect(req.request.body).toEqual({ gamePoints: 11 });
+      req.flush({ gamePoints: 11 });
+      await settle();
+      expect(choice(11).getAttribute('aria-pressed')).toBe('true');
+      expect(el().textContent).toContain('บันทึกแล้ว');
+    });
+
+    it('keeps the old length and says so when saving fails', async () => {
+      await openGame(21);
+      choice(11).click();
+      httpMock.expectOne({ url, method: 'POST' }).flush('x', { status: 500, statusText: 'x' });
+      await settle();
+      expect(choice(21).getAttribute('aria-pressed')).toBe('true');
+      expect(el().querySelector('[role="alert"]')?.textContent).toContain('บันทึกไม่สำเร็จ');
+    });
+  });
+
   describe('advanced', () => {
     async function openAdvanced(shuttle: boolean, history: boolean) {
       await open('advanced');

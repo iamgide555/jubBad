@@ -188,6 +188,18 @@
             </a>
           </li>
           <li>
+            <a class="row" data-section="game" appPress [routerLink]="rowLink('game')" aria-labelledby="title-game" aria-describedby="desc-game val-game">
+              <span class="row-text">
+                <span class="row-title">
+                  <span id="title-game" i18n="@@group.row.game">คะแนนต่อเกม</span>
+                  @if (gameValue(); as v) { <span class="value" id="val-game">{{ v }}</span> }
+                </span>
+                <span class="row-desc" id="desc-game" i18n="@@group.row.gameDesc">ใส่คะแนนฝั่งแพ้ ระบบเติมฝั่งชนะให้</span>
+              </span>
+              <app-icon class="row-chevron" name="chevron" [size]="18" />
+            </a>
+          </li>
+          <li>
             @if (locked('advanced')) {
               <button type="button" class="row locked" data-section="advanced" (click)="upgradeSheet.open()" aria-labelledby="title-advanced" aria-describedby="desc-advanced lock-advanced">
                 <span class="row-text">

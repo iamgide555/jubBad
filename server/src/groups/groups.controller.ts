@@ -15,6 +15,7 @@ import { SetPlayerRuleDto, SetPlayerRuleKindDto } from './dto/set-player-rule.dt
 import { SetPayAccountDto } from './dto/set-pay-account.dto.js';
 import { SetPayCollectorDto } from './dto/set-pay-collector.dto.js';
 import { SetShuttleToolsDto } from './dto/set-shuttle-tools.dto.js';
+import { SetGamePointsDto } from './dto/set-game-points.dto.js';
 
 @Controller('groups')
 export class GroupsController {
@@ -109,6 +110,17 @@ export class GroupsController {
     const info = await this.plans.describeGroup(code);
     if (!info) throw new NotFoundException();
     return info;
+  }
+
+  /** Game length for score auto-fill. Owner-only, free on every plan. */
+  @Get(':code/game-points')
+  getGamePoints(@Param('code') code: string) {
+    return this.groupsService.getGamePoints(code);
+  }
+
+  @Post(':code/game-points')
+  setGamePoints(@Param('code') code: string, @Body() dto: SetGamePointsDto) {
+    return this.groupsService.setGamePoints(code, dto.gamePoints);
   }
 
   /**

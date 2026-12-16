@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "Group" ADD COLUMN "gamePoints" INTEGER NOT NULL DEFAULT 21;

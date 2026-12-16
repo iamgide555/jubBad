@@ -378,6 +378,13 @@
   font-size: var(--text-sm);
 }
 
+/* The team the typed scores point to. A ring, not only colour, so it reads in
+   sunlight; the other button is disabled at the same time. */
+.win.picked {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
 /* Quiet: it is the escape hatch, not a normal step of the flow. */
 .undo {
   margin-top: var(--space-1);

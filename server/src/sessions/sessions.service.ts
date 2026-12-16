@@ -680,6 +680,7 @@ export class SessionsService {
     const session = await this.prisma.session.findUnique({
       where: { code },
       include: {
+        group: { select: { gamePoints: true } },
         roster: true,
         waitlist: { orderBy: { position: 'asc' } },
         pairings: true,
@@ -774,6 +775,8 @@ export class SessionsService {
       mode: session.mode,
       // Client gating only; the server enforces it on every shuttle write.
       shuttleToolsEnabled: session.shuttleToolsEnabled,
+      // Live group setting, so a change applies to the night in progress.
+      gamePoints: session.group.gamePoints,
       // 'wait' in a level session, 'games' otherwise — how the waiting list
       // should be ordered to match what the engine actually does. A custom
       // session stays 'games' regardless of any individual court's mode: see

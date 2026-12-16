@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal, viewChild } from '@angular/core';
+import { Component, computed, effect, inject, input, linkedSignal, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { PressDirective } from '../../../core/motion/press.directive';
 import { ClockService } from '../../../core/clock.service';
@@ -18,6 +18,7 @@ import { CourtLabelEditor } from '../court-label-editor/court-label-editor';
 import { ShuttlePickerDialog } from '../../../shared/shuttle-picker-dialog/shuttle-picker-dialog';
 import { lastShuttleFor, pickableShuttles, type ShuttleChoice, type ShuttleRef } from '../../../core/shuttle.model';
 import { SelectOnFocus } from '../../../shared/select-on-focus/select-on-focus';
+import { EMPTY_SCORES, applyScoreLeave, pickWinner, typeScore } from '../../../shared/score-autofill';
 
 /** Past this many elapsed minutes, the timer flags the court as likely
  *  overrun — almost always a score that was never submitted. */
@@ -52,8 +53,18 @@ export class CourtPanel {
    */
   readonly paid = input(true);
 
-  readonly scoreA = signal<number | null>(null);
-  readonly scoreB = signal<number | null>(null);
+  /** Keyed on the match, so scores typed for one never carry into the next. */
+  private readonly scores = linkedSignal({
+    source: () => {
+      const c = this.court();
+      return c.status === 'idle' ? null : c.pairingId;
+    },
+    computation: () => EMPTY_SCORES,
+  });
+  protected readonly scoreA = computed(() => this.scores().a);
+  protected readonly scoreB = computed(() => this.scores().b);
+  /** The team the typed scores say won; its button is highlighted and the other is off. */
+  protected readonly pickedWinner = computed(() => pickWinner(this.scores()));
   readonly notEnoughPlayers = signal(false);
   /**
    * Set only when a doubles court came back short with 2 or 3 players free —
@@ -771,6 +782,14 @@ export class CourtPanel {
     }
   }
 
+  protected typeScore(side: 'A' | 'B', value: number | null): void {
+    this.scores.update((s) => typeScore(s, side, value));
+  }
+
+  protected leaveScore(side: 'A' | 'B'): void {
+    this.scores.update((s) => applyScoreLeave(s, side, this.liveSession.gamePoints()));
+  }
+
   /** `winner: null` frees the court for a match abandoned without a result. */
   protected async finish(winner: 'A' | 'B' | null): Promise<void> {
     const c = this.court();
@@ -778,12 +797,14 @@ export class CourtPanel {
     this.busy.set(true);
     this.actionError.set(null);
     try {
+      // A phone can tap a button without ever blurring the box, so fill here too.
+      if (winner !== null && this.scoreA() !== null && this.scoreB() === null) this.leaveScore('A');
+      if (winner !== null && this.scoreB() !== null && this.scoreA() === null) this.leaveScore('B');
       const scores = winner === null ? [null, null] : [this.scoreA(), this.scoreB()];
       const result = await this.liveSession.finishMatch(c.pairingId, scores[0], scores[1], winner);
       this.actionError.set(this.failureMessage(result));
       if (!result.ok) return;
-      this.scoreA.set(null);
-      this.scoreB.set(null);
+      this.scores.set(EMPTY_SCORES);
     } finally {
       this.busy.set(false);
     }

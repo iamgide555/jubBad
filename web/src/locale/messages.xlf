@@ -9694,6 +9694,18 @@
       <trans-unit id="slipReview.reason.noqr" datatype="html">
         <source>อ่าน QR ไม่ได้ เช็กยอดเข้าในแอปธนาคารก่อนยืนยัน</source>
       </trans-unit>
+      <trans-unit id="group.row.game" datatype="html">
+        <source>คะแนนต่อเกม</source>
+      </trans-unit>
+      <trans-unit id="group.row.gameDesc" datatype="html">
+        <source>ใส่คะแนนฝั่งแพ้ ระบบเติมฝั่งชนะให้</source>
+      </trans-unit>
+      <trans-unit id="group.gameHint" datatype="html">
+        <source>ใช้เติมคะแนนฝั่งชนะตอนจบแมตช์ มีผลทันที รวมถึงรอบที่เปิดอยู่</source>
+      </trans-unit>
+      <trans-unit id="group.gameSaveFailed" datatype="html">
+        <source>บันทึกไม่สำเร็จ ลองอีกครั้ง</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

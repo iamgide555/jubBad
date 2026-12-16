@@ -577,6 +577,21 @@ describe('SessionsController', () => {
     }
   });
 
+  it('shows a live session the group game length as it is now, not as it was at creation', async () => {
+    const groupCode = randomUUID();
+    const sessionCode = randomUUID();
+    await prisma.group.create({ data: { code: groupCode, name: 'G' } });
+    await prisma.session.create({ data: { code: sessionCode, groupId: groupCode, courtCount: 1, rawImportText: '' } });
+    try {
+      expect((await request(server).get(`/sessions/${sessionCode}`).expect(200)).body.gamePoints).toBe(21);
+      await prisma.group.update({ where: { code: groupCode }, data: { gamePoints: 11 } });
+      expect((await request(server).get(`/sessions/${sessionCode}`).expect(200)).body.gamePoints).toBe(11);
+    } finally {
+      await prisma.session.deleteMany({ where: { code: sessionCode } });
+      await prisma.group.deleteMany({ where: { code: groupCode } });
+    }
+  });
+
   it('reports a null seat rather than throwing when a pending pairing is only half filled', async () => {
     const groupCode = randomUUID();
     const sessionCode = randomUUID();

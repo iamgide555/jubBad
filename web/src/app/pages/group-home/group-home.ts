@@ -19,6 +19,7 @@ interface RowValues {
   players?: number;
   levels?: { mode: 'standard' | 'custom'; count: number };
   shared?: boolean;
+  gamePoints?: number;
   line?: { linked: boolean };
   advanced?: { shuttleTools: boolean; crossSessionHistory: boolean };
 }
@@ -193,6 +194,11 @@ export class GroupHome {
     return this.paid() ? $localize`:@@group.value.lineLinked:เชื่อมแล้ว` : $localize`:@@group.value.linePaused:หยุดชั่วคราว`;
   }
 
+  gameValue(): string | null {
+    const points = this.values().gamePoints;
+    return points === undefined ? null : String(points);
+  }
+
   advancedValue(): string | null {
     const a = this.values().advanced;
     if (!a) return null;
@@ -278,6 +284,7 @@ export class GroupHome {
     this.roster
       .getGroupLevels(code)
       .subscribe({ next: (l) => set({ levels: { mode: l.mode, count: l.levels.length } }), error: ignore });
+    this.roster.getGamePoints(code).subscribe({ next: (g) => set({ gamePoints: g.gamePoints }), error: ignore });
     this.roster.getShare(code).subscribe({ next: (s) => set({ shared: s.token !== null }), error: ignore });
     // The row reads "connected" when either way is on: the LINE group, or DM capture for this group.
     this.lineService.status(code).subscribe({

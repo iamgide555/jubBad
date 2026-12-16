@@ -223,6 +223,9 @@ export class LiveSessionService {
   /** Whether this session tracks numbered shuttles (its creation-time snapshot of the group switch). */
   readonly shuttleTools = computed(() => !this.sessionResource.error() && this.sessionResource.value()?.shuttleToolsEnabled === true);
 
+  /** Game length for score auto-fill. */
+  readonly gamePoints = computed(() => (this.sessionResource.error() ? undefined : this.sessionResource.value()?.gamePoints) ?? 21);
+
   /** Per-court display names — resolve with labelForCourt. */
   readonly courtLabels = computed<(string | null)[]>(() => this.sessionResource.value()?.courtLabels ?? []);
 

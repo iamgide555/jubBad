@@ -1366,6 +1366,31 @@ describe('GroupsController', () => {
       }
     });
 
+    it('reads 21 points per game until the owner picks another length', async () => {
+      const code = await newGroup();
+      try {
+        expect((await request(server).get(`/groups/${code}/game-points`).expect(200)).body).toEqual({ gamePoints: 21 });
+        const saved = await request(server).post(`/groups/${code}/game-points`).send({ gamePoints: 15 }).expect(201);
+        expect(saved.body).toEqual({ gamePoints: 15 });
+        expect((await request(server).get(`/groups/${code}/game-points`)).body).toEqual({ gamePoints: 15 });
+        expect((await request(server).get(`/groups/${code}/export`)).body.group.gamePoints).toBe(15);
+      } finally {
+        await clean(code);
+      }
+    });
+
+    it('accepts only 11, 15 or 21', async () => {
+      const code = await newGroup();
+      try {
+        for (const gamePoints of [undefined, null, 20, '21', 0]) {
+          await request(server).post(`/groups/${code}/game-points`).send({ gamePoints }).expect(400);
+        }
+        expect((await request(server).get(`/groups/${code}/game-points`)).body).toEqual({ gamePoints: 21 });
+      } finally {
+        await clean(code);
+      }
+    });
+
     it('includes the group flag and every session snapshot in the export', async () => {
       const code = await newGroup();
       try {

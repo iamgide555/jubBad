@@ -134,6 +134,33 @@
           <h1 class="detail-title" i18n="@@group.row.payment">บัญชีรับเงิน</h1>
           <app-pay-account-panel [groupCode]="groupCode" />
         }
+        @case ('game') {
+          <h1 class="detail-title" i18n="@@group.row.game">คะแนนต่อเกม</h1>
+          <p class="muted" i18n="@@group.gameHint">ใช้เติมคะแนนฝั่งชนะตอนจบแมตช์ มีผลทันที รวมถึงรอบที่เปิดอยู่</p>
+          @if (gameLoadFailed()) {
+            <p class="error" role="alert" i18n="@@group.advancedLoadFailed">โหลดการตั้งค่าไม่สำเร็จ</p>
+          }
+          <div class="scope-toggle" role="group" i18n-aria-label="@@group.row.game" aria-label="คะแนนต่อเกม">
+            @for (points of gamePointsChoices; track points) {
+              <button
+                type="button"
+                [attr.data-game-points]="points"
+                [class.active]="gamePoints() === points"
+                [attr.aria-pressed]="gamePoints() === points"
+                [disabled]="gamePoints() === null || gameSaving()"
+                (click)="setGamePoints(points)"
+              >
+                {{ points }}
+              </button>
+            }
+          </div>
+          @if (gameSaveFailed()) {
+            <p class="error" role="alert" i18n="@@group.gameSaveFailed">บันทึกไม่สำเร็จ ลองอีกครั้ง</p>
+          }
+          @if (gameSaved()) {
+            <p class="saved" role="status" i18n="@@group.saved">บันทึกแล้ว</p>
+          }
+        }
         @case ('advanced') {
           <h1 class="detail-title" i18n="@@group.row.advanced">ตั้งค่าขั้นสูง</h1>
           <p class="muted" i18n="@@group.advancedHint">มีผลกับรอบที่สร้างต่อจากนี้ รอบที่เปิดอยู่แล้วไม่เปลี่ยน</p>

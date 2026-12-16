@@ -8295,6 +8295,22 @@
         <source>อ่าน QR ไม่ได้ เช็กยอดเข้าในแอปธนาคารก่อนยืนยัน</source>
         <target>No readable QR. Check the money arrived in your bank app before confirming</target>
       </trans-unit>
+      <trans-unit id="group.row.game" datatype="html">
+        <source>คะแนนต่อเกม</source>
+        <target>Points per game</target>
+      </trans-unit>
+      <trans-unit id="group.row.gameDesc" datatype="html">
+        <source>ใส่คะแนนฝั่งแพ้ ระบบเติมฝั่งชนะให้</source>
+        <target>Enter the losing score and the winner's fills in</target>
+      </trans-unit>
+      <trans-unit id="group.gameHint" datatype="html">
+        <source>ใช้เติมคะแนนฝั่งชนะตอนจบแมตช์ มีผลทันที รวมถึงรอบที่เปิดอยู่</source>
+        <target>Used to fill in the winning score when a match ends. Takes effect at once, open sessions included.</target>
+      </trans-unit>
+      <trans-unit id="group.gameSaveFailed" datatype="html">
+        <source>บันทึกไม่สำเร็จ ลองอีกครั้ง</source>
+        <target>Couldn't save. Try again.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -50,6 +50,14 @@ export class GroupSettingsDetail {
   readonly groupName = signal('');
   protected readonly back = computed(() => settingsReturn(this.groupCode, this.section ?? 'manage'));
 
+  // game length
+  protected readonly gamePointsChoices = [11, 15, 21];
+  readonly gamePoints = signal<number | null>(null);
+  readonly gameLoadFailed = signal(false);
+  readonly gameSaving = signal(false);
+  readonly gameSaveFailed = signal(false);
+  readonly gameSaved = signal(false);
+
   // advanced
   readonly shuttleTools = signal<boolean | null>(null);
   readonly crossSessionHistory = signal<boolean | null>(null);
@@ -144,6 +152,7 @@ export class GroupSettingsDetail {
       this.renameDraft.set(group.name ?? '');
       this.status.set('ready');
       if (this.section === 'advanced') this.loadAdvanced();
+      if (this.section === 'game') this.loadGame();
       if (this.section === 'line') this.loadLine();
       if (this.section === 'manage') {
         this.roster.listGroups().subscribe({ next: (g) => this.ownGroups.set(g), error: () => undefined });
@@ -151,6 +160,33 @@ export class GroupSettingsDetail {
     } catch (err) {
       this.status.set(err instanceof HttpErrorResponse && err.status === 404 ? 'not-found' : 'error');
     }
+  }
+
+  loadGame(): void {
+    this.gameLoadFailed.set(false);
+    this.roster.getGamePoints(this.groupCode).subscribe({
+      next: (g) => this.gamePoints.set(g.gamePoints),
+      error: () => this.gameLoadFailed.set(true),
+    });
+  }
+
+  /** The mark only moves when the server confirms. */
+  setGamePoints(points: number): void {
+    if (this.gameSaving() || points === this.gamePoints()) return;
+    this.gameSaving.set(true);
+    this.gameSaveFailed.set(false);
+    this.gameSaved.set(false);
+    this.roster.setGamePoints(this.groupCode, points).subscribe({
+      next: (g) => {
+        this.gamePoints.set(g.gamePoints);
+        this.gameSaved.set(true);
+        this.gameSaving.set(false);
+      },
+      error: () => {
+        this.gameSaveFailed.set(true);
+        this.gameSaving.set(false);
+      },
+    });
   }
 
   loadLine(): void {

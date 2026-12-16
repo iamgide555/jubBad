@@ -169,6 +169,20 @@ export class GroupsService {
     return { code: updated.code, name: updated.name };
   }
 
+  async getGamePoints(code: string) {
+    const group = await this.prisma.group.findUnique({ where: { code }, select: { gamePoints: true } });
+    if (!group) throw new NotFoundException();
+    return { gamePoints: group.gamePoints };
+  }
+
+  /** Read live by every session, the one in progress included. */
+  async setGamePoints(code: string, gamePoints: number) {
+    const group = await this.prisma.group.findUnique({ where: { code }, select: { code: true } });
+    if (!group) throw new NotFoundException();
+    await this.prisma.group.update({ where: { code }, data: { gamePoints } });
+    return { gamePoints };
+  }
+
   async getShuttleTools(code: string) {
     const group = await this.prisma.group.findUnique({ where: { code }, select: { shuttleToolsEnabled: true } });
     if (!group) throw new NotFoundException();
@@ -748,6 +762,7 @@ export class GroupsService {
         createdAt: group.createdAt,
         shuttleToolsEnabled: group.shuttleToolsEnabled,
         crossSessionHistory: group.crossSessionHistory,
+        gamePoints: group.gamePoints,
       },
       // Owner-only like the rest of the export: the effective ladder and each
       // player's saved level, rating anchor and when it took effect. Never in a public view.

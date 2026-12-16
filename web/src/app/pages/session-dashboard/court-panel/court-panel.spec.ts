@@ -244,6 +244,99 @@ describe('CourtPanel', () => {
     await fixture.whenStable();
   });
 
+  describe('score auto-fill', () => {
+    const active = (overrides: Partial<Session> = {}) =>
+      baseSession({
+        courts: [{ status: 'active', pairingId: 'pair1', format: 'doubles', mode: 'variety', teamA: ['p1', 'p2'], teamB: ['p3', 'p4'], startedAt: '2026-09-08T12:00:00.000Z' }],
+        ...overrides,
+      });
+
+    function scoreBoard(fixture: ComponentFixture<CourtPanel>) {
+      const host = fixture.nativeElement as HTMLElement;
+      const box = (cls: string) => host.querySelector(cls) as HTMLInputElement;
+      const button = (cls: string) => host.querySelector(cls) as HTMLButtonElement;
+      return {
+        async type(cls: '.score-a' | '.score-b', value: string, leave = true) {
+          box(cls).value = value;
+          box(cls).dispatchEvent(new Event('input'));
+          if (leave) box(cls).dispatchEvent(new Event('change'));
+          fixture.detectChanges();
+          await fixture.whenStable();
+        },
+        values: () => [box('.score-a').value, box('.score-b').value],
+        winA: () => button('.win-a'),
+        winB: () => button('.win-b'),
+      };
+    }
+
+    async function finishBody(fixture: ComponentFixture<CourtPanel>, httpMock: HttpTestingController) {
+      const req = httpMock.expectOne(`${B}/sessions/sess1/pairings/pair1/finish`);
+      req.flush({});
+      await new Promise((r) => setTimeout(r, 0));
+      TestBed.tick();
+      httpMock.expectOne(`${B}/sessions/sess1`).flush(baseSession());
+      await fixture.whenStable();
+      return req.request.body;
+    }
+
+    it('fills the winner from the loser score and highlights only that team', async () => {
+      const { fixture } = await createPanel(active());
+      fixture.detectChanges();
+      const board = scoreBoard(fixture);
+
+      await board.type('.score-a', '14');
+
+      expect(board.values()).toEqual(['14', '21']);
+      expect(board.winB().classList).toContain('picked');
+      expect(board.winB().disabled).toBe(false);
+      expect(board.winA().classList).not.toContain('picked');
+      expect(board.winA().disabled).toBe(true);
+    });
+
+    it('uses the group game length', async () => {
+      const { fixture } = await createPanel(active({ gamePoints: 15 }));
+      fixture.detectChanges();
+      const board = scoreBoard(fixture);
+
+      await board.type('.score-b', '9');
+
+      expect(board.values()).toEqual(['15', '9']);
+    });
+
+    it('fills nothing for a deuce score and leaves both buttons usable', async () => {
+      const { fixture } = await createPanel(active());
+      fixture.detectChanges();
+      const board = scoreBoard(fixture);
+
+      await board.type('.score-a', '22');
+
+      expect(board.values()).toEqual(['22', '']);
+      expect([board.winA().disabled, board.winB().disabled]).toEqual([false, false]);
+    });
+
+    it('sends the filled scores when the highlighted button is tapped', async () => {
+      const { fixture, httpMock } = await createPanel(active());
+      fixture.detectChanges();
+      const board = scoreBoard(fixture);
+      await board.type('.score-a', '14');
+
+      board.winB().click();
+
+      expect(await finishBody(fixture, httpMock)).toEqual({ scoreA: 14, scoreB: 21, winner: 'B' });
+    });
+
+    it('fills before finishing when a phone never blurred the box', async () => {
+      const { fixture, httpMock } = await createPanel(active());
+      fixture.detectChanges();
+      const board = scoreBoard(fixture);
+      await board.type('.score-a', '14', false);
+
+      board.winB().click();
+
+      expect(await finishBody(fixture, httpMock)).toEqual({ scoreA: 14, scoreB: 21, winner: 'B' });
+    });
+  });
+
   it('finishes with no winner when the match is ended without a result', async () => {
     const { fixture, httpMock } = await createPanel(
       baseSession({

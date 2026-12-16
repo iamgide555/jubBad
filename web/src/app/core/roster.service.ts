@@ -179,6 +179,15 @@ export class RosterService {
     return this.http.delete<{ deleted: boolean }>(`${this.base}/groups/${groupCode}/rules/${ruleId}`);
   }
 
+  /** Owner-only. Read live by open sessions too. */
+  getGamePoints(groupCode: string) {
+    return this.http.get<{ gamePoints: number }>(`${this.base}/groups/${groupCode}/game-points`);
+  }
+
+  setGamePoints(groupCode: string, gamePoints: number) {
+    return this.http.post<{ gamePoints: number }>(`${this.base}/groups/${groupCode}/game-points`, { gamePoints });
+  }
+
   /** Owner-only group switches (D/E advanced tools, cross-session history). Each only
    *  affects sessions created after it is changed — every session snapshots it. */
   getShuttleTools(groupCode: string) {

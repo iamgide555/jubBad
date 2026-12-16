@@ -42,8 +42,9 @@ so typing "21" doesn't fire on the "2".
 | T−1, or > T | clear the other box if app-filled | leave it |
 
 - The app never overwrites a number the host typed. If the host edits an app-filled box, it counts as host-typed.
-- **Winner pick:** both boxes filled and unequal → the higher side wins. Exactly one box filled,
-  holding T → that side. Anything else → no pick.
+- **Winner pick:** both boxes filled and unequal → the higher side wins. Anything else → no pick.
+  One number alone picks nothing, even T: the server refuses a half-entered score, so a
+  highlighted button there would only error.
 - **ชนะ buttons:** the picked side's ชนะ gets a highlight class. The other side's ชนะ is disabled
   while a pick exists. With no pick, both behave as they do today, so the winner-only one-tap finish still works.
 - The scores reset after finishing, as they do now (court-panel.ts:785). The app-filled markers reset too.

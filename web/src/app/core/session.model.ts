@@ -14,6 +14,8 @@ export interface Session {
   /** Snapshot of the group's advanced-tools switch at creation: true means numbered shuttle tracking
    *  is on for this session. Absent reads as off (older fixtures and sessions). */
   shuttleToolsEnabled?: boolean;
+  /** Points that win one game in this group (11, 15 or 21), read live. Absent reads as 21. */
+  gamePoints?: number;
   createdAt: string;
   /** Server's clock at response time — the skew reference for live court timers. */
   serverNow: string;

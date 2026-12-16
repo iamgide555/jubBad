@@ -991,6 +991,25 @@ accepted. The collector's own share is not netted automatically: when the person
 who receives the money is also a player, mark them ไม่คิดเงิน or override their
 amount on the bill.
 
+### Score auto-fill on finish
+
+Hosts type scores on nearly every game, so the live court card fills in the
+half that follows from the other. A box left holding the group's game length
+minus 2 or less can only be the losing side, so the other box gets the game
+length (`Group.gamePoints`: 11, 15 or 21, default 21) and that team's ชนะ is
+highlighted, the other one disabled. The host still taps ชนะ to finish.
+
+**Nothing is filled from the deuce zone upward.** The host may type the
+winner's score first, and a number like 22 is ambiguous (winner of 22-20 or
+loser of 24-22), so both deuce scores are typed. The app also never overwrites
+a number the host typed (`web/src/app/shared/score-autofill.ts`).
+
+**The game length is read live, not snapshotted per session**, unlike the
+advanced switches: a night played to 11 is handled by changing the group
+setting, and that must reach the session already open. It only drives typing
+help. The server's result check is unchanged, and the result-correction dialog
+stays manual.
+
 ### Correcting a finished result
 
 The host can fix a finished game's winner or score from the session summary,

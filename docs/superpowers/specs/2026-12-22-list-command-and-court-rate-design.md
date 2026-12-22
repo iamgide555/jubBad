@@ -122,8 +122,14 @@ uses another bot.
 **Who:** any member of the linked group, as with `/bill`. Silent when the group is not linked or the plan is below
 Host. In the group, one question per minute, and the same date's list at most once a minute.
 
-**A list already exists:** if a stored roster message already has the suggested date, the question adds
-"มีลิสต์ของวันนี้แล้ว", so nobody starts a second list by accident. It does not block **(my call)**.
+**A list already exists for that date** (added by the owner 2026-12-22, so the bot knows this week has its first
+list). The bot says so and shows the current one instead of making a new regulars-only list:
+
+- The current list is the newest captured member post for that date; if there is none, the bot's saved starter list.
+  Sign-ups the bot did not capture are not in it.
+- **สร้างใหม่** (wrong time, court or venue) is a separate button, so a list is never remade by accident **(my call)**.
+  If a member post exists for the date, the bot first warns that its names will not carry over.
+- A different date makes a new list as normal.
 
 ### The list text
 
@@ -147,8 +153,9 @@ Host. In the group, one question per minute, and the same date's list at most on
 - The year has four digits, so the parser does not warn about it.
 - The group's name is left out on purpose. The parser reads the venue after the first `@`, so "Bad@Mama พฤหัส ..."
   gives the venue "Mama พฤหัส ...". The members are already in that chat.
-- **The bot does not store its own list.** A `/list` typed mid-week would otherwise become the "latest roster" and
-  hide the one with real sign-ups. The first person to post it back with their name gets it captured as usual.
+- **The bot saves the list it made**, one per group and date, apart from captured member posts. The start page's
+  "latest roster" never reads it, so it cannot hide the list with real sign-ups. Remaking replaces it. It is deleted
+  wherever the group's captured posts are deleted, and with the group.
 
 ## Safety
 
@@ -163,7 +170,8 @@ Host. In the group, one question per minute, and the same date's list at most on
 One additive migration per stage, with no backfill:
 
 - Stage 1: `Group.courtRateSatang`, `Session.courtRateSatang`. The bill config JSON gains optional court minutes and rate.
-- Stage 2: `Player.regular` (default false), `Group.defaultVenue`, `Group.playDays` (JSON), `Group.listSlots` (JSON), `Group.listSize` (default 12).
+- Stage 2: `Player.regular` (default false), `Group.defaultVenue`, `Group.playDays` (JSON), `Group.listSlots` (JSON), `Group.listSize` (default 12), and a new table
+  for the starter list (group, date, text; unique on group and date).
 
 ## Left to the builder
 
@@ -181,5 +189,7 @@ One additive migration per stage, with no backfill:
   month and year change.
 - The generated list, read back by the real parser, gives the same date, venue, times, names and places with no
   warnings when there is one time line. (Two lines with different court counts give the existing court-count warning.)
+- A second `/list` for the same date shows the current list (a member post beats the starter); remake replaces only
+  the starter; the start page never shows a starter list.
 - On real LINE: `/list` in a group, the date picker on a phone, and the direct chat with two groups.
 - `docs/overview.md` is updated, and the replaced weekly-post spec is archived with a note.

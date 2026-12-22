@@ -130,6 +130,7 @@ describe('app routes', () => {
         singlesRating: null,
         winRate: null,
         lineAccount: null,
+        regular: false,
       });
 
       const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);

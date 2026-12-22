@@ -9793,6 +9793,15 @@
       <trans-unit id="listSettings.invalid" datatype="html">
         <source>กรอกเวลาเริ่มและจบให้ครบ คอร์ท 1-20 และจำนวนที่รับ 4-60</source>
       </trans-unit>
+      <trans-unit id="playerRoster.colRegular" datatype="html">
+        <source>ขาประจำ</source>
+      </trans-unit>
+      <trans-unit id="playerRoster.regularFor" datatype="html">
+        <source>ขาประจำ <x id="name" equiv-text="name"/></source>
+      </trans-unit>
+      <trans-unit id="playerRoster.regularSaveFailed" datatype="html">
+        <source>บันทึกขาประจำไม่สำเร็จ</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

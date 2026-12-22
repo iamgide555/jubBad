@@ -294,6 +294,28 @@ export class PlayerRoster implements CanComponentDeactivate, OnDestroy {
     }
   }
 
+  readonly regularSaveFailed = signal(false);
+
+  protected regularLabel(name: string): string {
+    return $localize`:@@playerRoster.regularFor:ขาประจำ ${name}:name:`;
+  }
+
+  async setRegular(player: ManagedPlayer, box: HTMLInputElement): Promise<void> {
+    const regular = box.checked;
+    const set = (value: boolean) =>
+      this.players.update((list) => list.map((p) => (p.id === player.id ? { ...p, regular: value } : p)));
+    set(regular);
+    this.regularSaveFailed.set(false);
+    try {
+      await firstValueFrom(this.rosterService.setRegular(this.groupCode, player.id, regular));
+    } catch {
+      set(!regular);
+      // The binding may not have redrawn since the tap, so it would see no change.
+      box.checked = !regular;
+      this.regularSaveFailed.set(true);
+    }
+  }
+
   // ---- inline edit ----
 
   readonly editingId = signal<string | null>(null);

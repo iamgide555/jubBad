@@ -57,6 +57,7 @@ const player = (
   singlesRating: null,
   winRate: null,
   lineAccount,
+  regular: false,
 });
 
 const ACCOUNTS: LineAccountRow[] = [

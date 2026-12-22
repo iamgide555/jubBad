@@ -102,12 +102,17 @@
       }
     }
 
+    @if (regularSaveFailed()) {
+      <p class="error" role="alert" i18n="@@playerRoster.regularSaveFailed">บันทึกขาประจำไม่สำเร็จ</p>
+    }
+
     <div class="table-scroll" [hidden]="players().length === 0">
       <table class="roster-table">
       <thead>
         <tr>
           <th scope="col" i18n="@@playerRoster.colRank">ลำดับ</th>
           <th scope="col" i18n="@@playerRoster.colName">ชื่อ</th>
+          <th scope="col" i18n="@@playerRoster.colRegular">ขาประจำ</th>
           <th scope="col" [attr.aria-sort]="activeSort() === 'level' ? 'descending' : 'none'">
             <button type="button" class="ghost sort-head" [class.active]="activeSort() === 'level'" (click)="setSortKey('level')">
               <ng-container i18n="@@playerRoster.colLevel">ระดับ</ng-container>
@@ -137,7 +142,7 @@
         @for (player of sortedPlayers(); track player.id; let i = $index) {
           <tr>
             @if (editingId() === player.id) {
-              <td [attr.colspan]="paid() ? 7 : 4">
+              <td [attr.colspan]="paid() ? 8 : 5">
                 <div class="edit-form">
                   <label>
                     <ng-container i18n="@@playerRoster.colName">ชื่อ</ng-container>
@@ -200,6 +205,12 @@
                     }
                   </div>
                 }
+              </td>
+              <td>
+                <label class="regular-box">
+                  <input type="checkbox" [attr.data-regular]="player.id" [attr.aria-label]="regularLabel(player.name)"
+                    [checked]="player.regular" (change)="setRegular(player, $any($event.target))" />
+                </label>
               </td>
               <td>
                 <app-level-picker

@@ -50,6 +50,8 @@ export interface ManagedPlayer {
   id: string;
   name: string;
   aliases: string[];
+  /** ขาประจำ: pre-filled into the `/list` sign-up list. */
+  regular: boolean;
   age: number | null;
   email: string | null;
   phone: string | null;
@@ -136,6 +138,10 @@ export class RosterService {
   }
 
   /** The revision is required even to clear: a stale tab must not undo a ladder switch it never saw. */
+  setRegular(groupCode: string, playerId: string, regular: boolean) {
+    return this.http.put<{ id: string; regular: boolean }>(`${this.base}/groups/${groupCode}/players/${playerId}/regular`, { regular });
+  }
+
   updatePlayerLevel(groupCode: string, playerId: string, level: Level | null, expectedLadderRevision: number) {
     return this.http.put<{ id: string; level: Level | null }>(
       `${this.base}/groups/${groupCode}/players/${playerId}/level`,

@@ -23,6 +23,7 @@ const PLAYERS = [
     singlesRating: null,
     winRate: 0.5,
     lineAccount: null,
+    regular: false,
   },
   {
     id: 'p2',
@@ -36,6 +37,7 @@ const PLAYERS = [
     singlesRating: 1300,
     winRate: null,
     lineAccount: null,
+    regular: false,
   },
 ];
 
@@ -835,6 +837,33 @@ describe('PlayerRoster on a free plan', () => {
   }
   afterEach(() => httpMock.verify());
 
+  it('marks a regular with a named checkbox, and puts it back when the save fails', async () => {
+    await open('free');
+    expect(el().querySelector('.roster-table thead')!.textContent).toContain('ขาประจำ');
+    const box = () => el().querySelector<HTMLInputElement>('[data-regular]')!;
+    const id = box().dataset['regular']!;
+    const url = `${B}/groups/group1/players/${id}/regular`;
+    expect(box().checked).toBe(false);
+    expect(box().getAttribute('aria-label')).toContain('ขาประจำ');
+    expect(box().getAttribute('aria-label')!.length).toBeGreaterThan('ขาประจำ '.length);
+
+    box().click();
+    const req = httpMock.expectOne(url);
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toEqual({ regular: true });
+    req.flush({ id, regular: true });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(box().checked).toBe(true);
+
+    box().click();
+    httpMock.expectOne(url).flush('x', { status: 500, statusText: 'x' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(box().checked).toBe(true);
+    expect(el().textContent).toContain('บันทึกขาประจำไม่สำเร็จ');
+  });
+
   const sortHeads = () => [...el().querySelectorAll('.sort-head')].map((b) => b.textContent!.trim());
 
   it('hides the rating, singles-rating and win-rate columns and keeps rank, name, level and the edit action', async () => {
@@ -844,7 +873,7 @@ describe('PlayerRoster on a free plan', () => {
     const text = el().querySelector('.roster-table thead')!.textContent!;
     expect(text).not.toContain('เรตติ้ง');
     expect(text).not.toContain('อัตราชนะ');
-    expect(el().querySelectorAll('tbody tr:first-child td')).toHaveLength(4);
+    expect(el().querySelectorAll('tbody tr:first-child td')).toHaveLength(5);
     expect(el().querySelector('app-level-picker')).toBeTruthy();
     expect([...el().querySelectorAll('button')].some((b) => b.textContent!.trim() === 'แก้ไข')).toBe(true);
   });
@@ -878,12 +907,12 @@ describe('PlayerRoster on a free plan', () => {
     expect(del.disabled).toBe(false);
   });
 
-  it('an edit row spans only the four visible columns', async () => {
+  it('an edit row spans only the five visible columns', async () => {
     await open('free');
     const page = fixture.componentInstance;
     page.startEdit(page.players()[0]);
     fixture.detectChanges();
-    expect(el().querySelector('td[colspan]')?.getAttribute('colspan')).toBe('4');
+    expect(el().querySelector('td[colspan]')?.getAttribute('colspan')).toBe('5');
   });
 
   it('sorts by level, not by a hidden all-empty rating, on free', async () => {

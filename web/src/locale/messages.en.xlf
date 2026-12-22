@@ -8427,6 +8427,18 @@
         <source>กรอกเวลาเริ่มและจบให้ครบ คอร์ท 1-20 และจำนวนที่รับ 4-60</source>
         <target>Fill in each start and end time, 1-20 courts, and 4-60 places</target>
       </trans-unit>
+      <trans-unit id="playerRoster.colRegular" datatype="html">
+        <source>ขาประจำ</source>
+        <target>Regular</target>
+      </trans-unit>
+      <trans-unit id="playerRoster.regularFor" datatype="html">
+        <source>ขาประจำ <x id="name" equiv-text="name"/></source>
+        <target>Regular: <x id="name" equiv-text="name"/></target>
+      </trans-unit>
+      <trans-unit id="playerRoster.regularSaveFailed" datatype="html">
+        <source>บันทึกขาประจำไม่สำเร็จ</source>
+        <target>Couldn't save the regular mark</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

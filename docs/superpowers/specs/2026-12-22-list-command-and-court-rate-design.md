@@ -131,6 +131,10 @@ list). The bot says so and shows the current one instead of making a new regular
   If a member post exists for the date, the bot first warns that its names will not carry over.
 - A different date makes a new list as normal.
 
+**Changed 2026-12-22 (owner, after real use):** in the group, the question, the remake warning and the
+"already exists" answer are one text line with quick-reply chips. The last says who started the list and offers
+ดูลิสต์ / สร้างใหม่ without reposting it. The host chat keeps cards and the full list.
+
 ### The list text
 
 ```

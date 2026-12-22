@@ -24,8 +24,8 @@ type Message = {
 };
 
 const texts = (messages: unknown[]) => (messages as Message[]).filter((m) => m.type === 'text').map((m) => m.text!);
-const buttons = (messages: unknown[]) => (messages as Message[]).flatMap((m) => m.template?.actions ?? []);
-const question = (messages: unknown[]) => (messages as Message[])[0].template?.text;
+const buttons = (messages: unknown[]) => (messages as Message[]).flatMap((m) => m.template?.actions ?? m.quickReply?.items.map((i) => i.action) ?? []);
+const question = (messages: unknown[]) => (messages as Message[])[0].template?.text ?? (messages as Message[])[0].text?.split('\n')[0];
 
 describe('LineListService', () => {
   const fakeClient = { reply: vi.fn(), replyMessages: vi.fn(), groupName: vi.fn(), memberProfile: vi.fn(), leave: vi.fn() };
@@ -102,7 +102,8 @@ describe('LineListService', () => {
     const g = await owned();
     const messages = await lists.ask(g.code, null, NOW, false);
     expect(question(messages)).toBe('สร้างลิสต์วันพฤหัส 24/12/2026 ใช่ไหม');
-    expect((messages as Message[])[0].altText).toContain('/list 24/12');
+    expect(messages).toHaveLength(1);
+    expect((messages as Message[])[0]).toMatchObject({ type: 'text', text: expect.stringContaining('/list 24/12') });
     const [yes, pick] = buttons(messages);
     expect(yes).toMatchObject({ type: 'postback', label: 'ใช่', data: `ls:y:${DATE}` });
     expect(pick).toMatchObject({
@@ -132,8 +133,12 @@ describe('LineListService', () => {
     await lists.act(g.code, YES, NOW, false);
     await prisma.player.updateMany({ where: { groupId: g.code, name: 'ขาจร' }, data: { regular: true } });
     const again = await lists.act(g.code, YES, NOW, false);
-    expect(texts(again)).toEqual(['มีลิสต์ของวันพฤหัส 24/12/2026 แล้ว', expected()]);
-    expect(buttons(again)).toMatchObject([{ label: 'สร้างใหม่', data: `ls:n:${DATE}` }]);
+    expect(again).toHaveLength(1);
+    expect(texts(again)).toEqual(['มีลิสต์ของวันพฤหัส 24/12/2026 แล้ว (เริ่มโดยบอท)']);
+    expect(buttons(again)).toMatchObject([
+      { label: 'ดูลิสต์', data: `ls:v:${DATE}` },
+      { label: 'สร้างใหม่', data: `ls:n:${DATE}` },
+    ]);
     expect(await rows(g.code)).toHaveLength(1);
   });
 
@@ -146,11 +151,33 @@ describe('LineListService', () => {
 
   it('a list a member posted for the date wins over the saved one; other dates do not', async () => {
     const g = await owned();
+    const view = { kind: 'view' as const, date: DATE, groupCode: null };
     await lists.act(g.code, YES, NOW, false);
     await post(g.code, signed.replace('24/12', '31/12'));
-    expect(texts(await lists.act(g.code, YES, NOW, false))[1]).toBe(expected());
+    expect(texts(await lists.act(g.code, view, NOW, false))).toEqual([expected()]);
     await post(g.code, signed);
-    expect(texts(await lists.act(g.code, YES, NOW, false))[1]).toBe(signed);
+    expect(texts(await lists.act(g.code, view, NOW, false))).toEqual([signed]);
+  });
+
+  it('names whoever posted the date first, not whoever edited it last', async () => {
+    const g = await owned();
+    const from = (senderName: string | null, minute: number) =>
+      prisma.lineRosterMessage.create({
+        data: { groupId: g.code, text: signed, senderName, postedAt: new Date(Date.UTC(2026, 11, 20, 0, minute)), lineMessageId: randomUUID() },
+      });
+    await from('แนน', 1);
+    await from('ตี๋', 2);
+    expect(texts(await lists.act(g.code, YES, NOW, false))).toEqual(['มีลิสต์ของวันพฤหัส 24/12/2026 แล้ว (เริ่มโดย แนน)']);
+    await from(null, 0);
+    expect(texts(await lists.act(g.code, YES, NOW, false))).toEqual(['มีลิสต์ของวันพฤหัส 24/12/2026 แล้ว']);
+  });
+
+  it('keeps the whole list and buttons in the host chat', async () => {
+    const g = await owned();
+    await lists.act(g.code, YES, NOW, true);
+    const again = await lists.act(g.code, YES, NOW, true);
+    expect(texts(again)).toEqual(['มีลิสต์ของวันพฤหัส 24/12/2026 แล้ว', expected()]);
+    expect((again as Message[])[2].template?.actions).toMatchObject([{ data: `ls:n:${DATE}:${g.code}` }]);
   });
 
   it('the start page never sees the saved list', async () => {

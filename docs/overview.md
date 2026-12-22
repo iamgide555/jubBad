@@ -1458,7 +1458,7 @@ reply with the week's sign-up list: title and date, venue, times and courts, the
   replaced by an empty list.
 - A second request for the date shows the current list: a member's captured post beats the saved one.
   สร้างใหม่ rewrites only the saved one, so a member's post still shows until someone posts the new list.
-- Linked groups on Host and above, silent otherwise; one question and one answer per date per 10 seconds (short on purpose: a longer one made a repeated `/list` look dead).
+- Linked groups on Host and above, silent otherwise. In the group, prompts are one text line with quick-reply chips, not cards, so other members are not disturbed (the host chat keeps cards); an existing date answers with who started it plus ดูลิสต์ / สร้างใหม่ instead of reposting the list. One question and one answer per date per 10 seconds (short on purpose: a longer one made a repeated `/list` look dead).
   A linked host can also type it in the bot chat, for groups with direct messages on; every tap there
   rechecks ownership, the switch and the plan. In a group the group always comes from the LINE group,
   never from button data.

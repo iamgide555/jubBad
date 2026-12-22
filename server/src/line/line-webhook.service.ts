@@ -167,7 +167,7 @@ export class LineWebhookService {
     if (typeof event.postback?.data !== 'string') return;
     const action = parseListData(event.postback.data, event.postback.params?.date);
     if (!action || action.kind === 'group') return;
-    const key = action.kind === 'remake' ? 'n' : action.kind === 'confirm' ? 'nc' : 'y';
+    const key = { yes: 'y', pick: 'y', view: 'v', remake: 'n', confirm: 'nc' }[action.kind];
     await this.replyList(lineGroupId, `${key}:${action.date}`, event.replyToken, now, (groupCode) =>
       this.lists.act(groupCode, action, now, false),
     );

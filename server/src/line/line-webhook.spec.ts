@@ -983,7 +983,7 @@ describe('POST /line/webhook', () => {
         fakeClient.replyMessages.mockClear();
         await post([textEvent(g.lineGroupId, command, { at: later() })]).expect(200);
         expect(replies(), command).toHaveLength(1);
-        expect(replies()[0][0].type).toBe('template');
+        expect(replies()[0][0]).toMatchObject({ type: 'text', quickReply: expect.anything() });
       }
       expect(await prisma.lineRosterMessage.count({ where: { groupId: g.code } })).toBe(0);
     });

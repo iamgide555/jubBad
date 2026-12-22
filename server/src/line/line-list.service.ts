@@ -10,10 +10,10 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { groupChoiceMessage } from './line-client.js';
 import { LineHostService } from './line-host.service.js';
 
-export type ListAction = { kind: 'yes' | 'pick' | 'remake' | 'confirm'; date: string | null; groupCode: string | null };
+export type ListAction = { kind: 'yes' | 'pick' | 'view' | 'remake' | 'confirm'; date: string | null; groupCode: string | null };
 export type ListData = ListAction | { kind: 'group'; groupCode: string; date: string | null };
 
-const KINDS = { y: 'yes', p: 'pick', n: 'remake', nc: 'confirm' } as const;
+const KINDS = { y: 'yes', p: 'pick', v: 'view', n: 'remake', nc: 'confirm' } as const;
 const MAX_CHOICES = 13;
 const KEEP_DAYS = 30;
 
@@ -24,6 +24,7 @@ const REFUSED_TEXT = 'ทำรายการไม่สำเร็จ พิ
 const WHICH_GROUP_TEXT = 'ลิสต์ของก๊วนไหน';
 const PICK_TEXT = 'เลือกวันที่จะเล่น';
 const REMAKE_LABEL = 'สร้างใหม่';
+const VIEW_LABEL = 'ดูลิสต์';
 const REMAKE_WARNING = 'รายชื่อที่โพสต์ไว้จะไม่ถูกย้ายมา สร้างใหม่?';
 
 const text = (value: string) => ({ type: 'text', text: value });
@@ -35,7 +36,20 @@ const buttons = (body: string, actions: unknown[]) => ({
   template: { type: 'buttons', text: body, actions },
 });
 
-/** Button data: `ls:y:<date>`, `ls:p`, `ls:n:<date>`, `ls:nc:<date>`, `ls:g:<code>:<date>`; the host chat appends the group code. */
+/**
+ * A LINE group gets one short line with chips, so members are not handed a card each time; the host's own
+ * chat keeps the card. LINE for PC shows no chips, hence the hint.
+ */
+const prompt = (body: string, actions: unknown[], direct: boolean, typeHint = false) =>
+  direct
+    ? buttons(body, actions)
+    : {
+        type: 'text',
+        text: typeHint ? `${body}\n(หรือพิมพ์ /list 24/12)` : body,
+        quickReply: { items: actions.map((action) => ({ type: 'action', action })) },
+      };
+
+/** Button data: `ls:y:<date>`, `ls:p`, `ls:v:<date>`, `ls:n:<date>`, `ls:nc:<date>`, `ls:g:<code>:<date>`; the host chat appends the group code. */
 export function parseListData(data: string, pickedDate?: string): ListData | null {
   const [prefix, key, ...rest] = data.split(':');
   if (prefix !== 'ls') return null;
@@ -82,7 +96,11 @@ export class LineListService {
     }
     if (kind === 'yes' || kind === 'pick') return this.show(groupCode, date, now, direct);
     if (kind === 'remake' && (await this.memberPost(groupCode, date)) !== null) {
-      return [buttons(REMAKE_WARNING, [postback(REMAKE_LABEL, this.data('nc', date, groupCode, direct))])];
+      return [prompt(REMAKE_WARNING, [postback(REMAKE_LABEL, this.data('nc', date, groupCode, direct))], direct)];
+    }
+    if (kind === 'view') {
+      const current = await this.current(groupCode, date);
+      if (current !== null) return [text(current)];
     }
     return [text(await this.save(groupCode, date, now))];
   }
@@ -136,23 +154,45 @@ export class LineListService {
       min: today,
       max: addDays(today, 365),
     };
-    if (suggested === null) return [buttons(PICK_TEXT, [picker])];
+    if (suggested === null) return [prompt(PICK_TEXT, [picker], direct, true)];
     const yes = postback('ใช่', this.data('y', suggested, groupCode, direct));
-    return [buttons(`สร้างลิสต์วัน${dateLabel(suggested)} ใช่ไหม`, [yes, picker])];
+    return [prompt(`สร้างลิสต์วัน${dateLabel(suggested)} ใช่ไหม`, [yes, picker], direct, true)];
   }
 
   /** The date's list if there is one (what members posted beats what the bot saved), else a new one. */
   private async show(groupCode: string, date: string, now: Date, direct: boolean): Promise<unknown[]> {
-    const current = (await this.memberPost(groupCode, date)) ?? (await this.starter(groupCode, date));
+    const current = await this.current(groupCode, date);
     if (current === null) return [text(await this.save(groupCode, date, now))];
-    return [
-      text(`มีลิสต์ของวัน${dateLabel(date)} แล้ว`),
-      text(current),
-      buttons(`ต้องการลิสต์ใหม่ของวัน${dateLabel(date)}?`, [postback(REMAKE_LABEL, this.data('n', date, groupCode, direct))]),
-    ];
+    const exists = `มีลิสต์ของวัน${dateLabel(date)} แล้ว`;
+    const remake = postback(REMAKE_LABEL, this.data('n', date, groupCode, direct));
+    if (!direct) {
+      const view = postback(VIEW_LABEL, this.data('v', date, groupCode, direct));
+      return [prompt(`${exists}${await this.startedBy(groupCode, date)}`, [view, remake], direct)];
+    }
+    return [text(exists), text(current), buttons(`ต้องการลิสต์ใหม่ของวัน${dateLabel(date)}?`, [remake])];
   }
 
-  private data(key: 'y' | 'n' | 'nc', date: string, groupCode: string, direct: boolean): string {
+  private async current(groupCode: string, date: string): Promise<string | null> {
+    return (await this.memberPost(groupCode, date)) ?? (await this.starter(groupCode, date));
+  }
+
+  /** Who began the date's list: the bot if its own came first, else the first member to post; blank if unnamed. */
+  private async startedBy(groupCode: string, date: string): Promise<string> {
+    const posts = await this.prisma.lineRosterMessage.findMany({
+      where: { groupId: groupCode },
+      orderBy: { postedAt: 'asc' },
+      select: { text: true, senderName: true, postedAt: true },
+    });
+    const first = posts.find((p) => listDateOf(p.text) === date);
+    const bot = await this.prisma.lineStarterList.findUnique({
+      where: { groupId_date: { groupId: groupCode, date } },
+      select: { createdAt: true },
+    });
+    if (bot && (!first || bot.createdAt <= first.postedAt)) return ' (เริ่มโดยบอท)';
+    return first?.senderName ? ` (เริ่มโดย ${first.senderName})` : '';
+  }
+
+  private data(key: 'y' | 'v' | 'n' | 'nc', date: string, groupCode: string, direct: boolean): string {
     return `ls:${key}:${date}${direct ? `:${groupCode}` : ''}`;
   }
 

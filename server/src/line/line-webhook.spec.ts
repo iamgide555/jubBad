@@ -999,17 +999,17 @@ describe('POST /line/webhook', () => {
       expect(replies()).toEqual([]);
     });
 
-    it('asks at most once a minute', async () => {
+    it('asks at most once per 10 seconds', async () => {
       const g = await listGroup();
       const start = later();
       await post([textEvent(g.lineGroupId, '/list', { at: start })]);
-      await post([textEvent(g.lineGroupId, '/list', { at: start + 59_000 })]);
+      await post([textEvent(g.lineGroupId, '/list', { at: start + 9_000 })]);
       expect(replies()).toHaveLength(1);
-      await post([textEvent(g.lineGroupId, '/list', { at: start + 61_000 })]);
+      await post([textEvent(g.lineGroupId, '/list', { at: start + 11_000 })]);
       expect(replies()).toHaveLength(2);
     });
 
-    it('writes the list once a minute per date, and lets a remake through', async () => {
+    it('writes the list once per 10 seconds per date, and lets a remake through', async () => {
       const g = await listGroup();
       const start = later();
       await post([tap(g.lineGroupId, `ls:y:${WHEN}`, start)]);

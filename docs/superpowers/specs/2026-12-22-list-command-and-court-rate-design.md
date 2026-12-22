@@ -120,7 +120,7 @@ the bot asks which group first. The host copies the list into the LINE group, so
 uses another bot.
 
 **Who:** any member of the linked group, as with `/bill`. Silent when the group is not linked or the plan is below
-Host. In the group, one question per minute, and the same date's list at most once a minute.
+Host. In the group, one question per 10 seconds, and the same date's list at most once per 10 seconds.
 
 **A list already exists for that date** (added by the owner 2026-12-22, so the bot knows this week has its first
 list). The bot says so and shows the current one instead of making a new regulars-only list:

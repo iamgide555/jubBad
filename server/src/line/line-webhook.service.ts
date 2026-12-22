@@ -35,8 +35,8 @@ const SIGNUP_COMMAND = /^\/?(signup|สมัคร)$/i;
 const RESET_COMMAND = /^\/?(reset|ลืมรหัสผ่าน|รีเซ็ตรหัสผ่าน)$/i;
 /** One answer per LINE group per minute, so a repeated /bill cannot make the bot spam the group. */
 const BILL_COOLDOWN_MS = 60_000;
-/** The same for `/list`: one question, and one answer per date, per group per minute. */
-const LIST_COOLDOWN_MS = 60_000;
+/** The same for `/list`: one question, and one answer per date, per group per 10 seconds. */
+const LIST_COOLDOWN_MS = 10_000;
 
 /** Spoken into a Thai LINE group, so Thai only. States exactly what the bot keeps. */
 const linkedText = (name: string | null) =>

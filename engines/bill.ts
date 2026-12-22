@@ -30,6 +30,13 @@ export interface BillConfig {
   model: BillModel;
   /** Actual court cost. Split in `fair`; used for the margin in every model. */
   courtFeeSatang: number | null;
+  /**
+   * The rate and court-minutes the court fee was calculated from. Both set: the server
+   * calculates the fee. Rate only: hours unknown, fee null. Both null: typed by hand, or no rate.
+   * The bill itself reads only courtFeeSatang.
+   */
+  courtRateSatang: number | null;
+  courtMinutes: number | null;
   courtSplit: SplitMode;
   shuttleSplit: SplitMode;
   perGameRateSatang: number;
@@ -63,6 +70,8 @@ export interface BillConfig {
 export const DEFAULT_BILL_CONFIG: BillConfig = {
   model: 'fair',
   courtFeeSatang: null,
+  courtRateSatang: null,
+  courtMinutes: null,
   courtSplit: 'equal',
   shuttleSplit: 'byGames',
   perGameRateSatang: 0,

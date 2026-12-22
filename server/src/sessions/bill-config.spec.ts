@@ -72,4 +72,15 @@ describe('bill-config', () => {
     expect(c.shuttleCharge).toBe('shared');
     expect(c.perPlayerShuttleSatang).toBeNull();
   });
+
+  it('court rate fields: a legacy config reads as none, bad values as none, good values round-trip', () => {
+    expect(parseBillConfig(JSON.stringify({ model: 'fair' }))).toMatchObject({ courtRateSatang: null, courtMinutes: null });
+    for (const bad of [-1, 1.5, 'x']) {
+      expect(parseBillConfig(JSON.stringify({ courtRateSatang: bad, courtMinutes: bad }))).toMatchObject({
+        courtRateSatang: null, courtMinutes: null,
+      });
+    }
+    const c = { ...DEFAULT_BILL_CONFIG, courtRateSatang: 24000, courtMinutes: 240 };
+    expect(parseBillConfig(serializeBillConfig(c))).toEqual(c);
+  });
 });

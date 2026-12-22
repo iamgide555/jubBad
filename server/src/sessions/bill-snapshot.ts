@@ -11,6 +11,7 @@ import { DEFAULT_BILL_CONFIG, type BillConfig, type BillMatch } from '../../../e
 import { effectivePlan } from '../plans/plan.js';
 import { parseBillConfig, sanitizeForRoster, withoutPaidExtras, withoutPerPerson } from './bill-config.js';
 import { teamPlayers } from './pairing-teams.js';
+import { courtFeeSatang, courtTimeFromRoster } from '../../../engines/court-fee.ts';
 
 export type BillSnapshot = Awaited<ReturnType<typeof loadBillSnapshot>>;
 
@@ -62,6 +63,19 @@ export async function loadBillSnapshot(tx: Prisma.TransactionClient, code: strin
     // and cross-session-history snapshots).
     if (effectivePlan(session.group.owner, session.createdAt) === 'free') config = withoutPaidExtras(config);
     configSource = prev ? 'previous' : 'default';
+    // With a rate, the fee is this night's own hours, never last week's total: blank when the list gives none.
+    const rate = session.courtRateSatang;
+    if (rate === null) {
+      config = { ...config, courtRateSatang: null, courtMinutes: null };
+    } else {
+      const { minutes } = courtTimeFromRoster(session.rawImportText, session.courtCount);
+      config = {
+        ...config,
+        courtRateSatang: rate,
+        courtMinutes: minutes,
+        courtFeeSatang: minutes === null ? null : courtFeeSatang(rate, minutes),
+      };
+    }
   }
   config = sanitizeForRoster(config, session.roster.map((r) => r.playerId));
   return { session, config, configSource, pairings, openPairings, identities, uses, checkouts };

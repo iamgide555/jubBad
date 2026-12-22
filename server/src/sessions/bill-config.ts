@@ -19,6 +19,7 @@ const isMoney = (v: unknown): v is number => Number.isInteger(v) && (v as number
 const pick = <T>(v: unknown, ok: (x: unknown) => boolean, fallback: T): T => (ok(v) ? (v as T) : fallback);
 const nullableMoney = (v: unknown, fallback: number | null): number | null =>
   v === null ? null : isMoney(v) ? v : fallback;
+const positiveOrNull = (v: unknown): number | null => (isMoney(v) && v > 0 ? v : null);
 const ids = (v: unknown): string[] =>
   Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && x !== ''))] : [];
 
@@ -47,6 +48,8 @@ export function parseBillConfig(raw: string | null): BillConfig | null {
   return {
     model: pick(o['model'], (x) => (BILL_MODELS as readonly unknown[]).includes(x), d.model),
     courtFeeSatang: nullableMoney(o['courtFeeSatang'], d.courtFeeSatang),
+    courtRateSatang: positiveOrNull(o['courtRateSatang']),
+    courtMinutes: positiveOrNull(o['courtMinutes']),
     courtSplit: pick(o['courtSplit'], (x) => (SPLIT_MODES as readonly unknown[]).includes(x), d.courtSplit),
     shuttleSplit: pick(o['shuttleSplit'], (x) => (SPLIT_MODES as readonly unknown[]).includes(x), d.shuttleSplit),
     perGameRateSatang: pick(o['perGameRateSatang'], isMoney, d.perGameRateSatang),

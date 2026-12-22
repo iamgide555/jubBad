@@ -238,6 +238,109 @@ describe('SessionsController (bill)', () => {
     });
   });
 
+  describe('court rate', () => {
+    const baseConfig = {
+      model: 'fair', courtFeeSatang: 20000, courtSplit: 'equal', shuttleSplit: 'byGames',
+      perGameRateSatang: 0, entryFeeSatang: 0, capSatang: null, buffetPriceSatang: 0,
+      buffetShuttlesIncluded: true, startingFeeSatang: 0, hostFeeSatang: 0, walkInFeeSatang: 2000, roundingBaht: 1,
+      addedIds: [], removedIds: [], overrides: [],
+    };
+    const TWO_COURTS = 'แบด 24/12/2026\n19.00-21.00  2 คอร์ท\n1. A\n2. B';
+
+    /** Last week saved 1440 (3 courts x 2 h); this week's session has a rate and its own list. */
+    async function week(opts: { rate?: number | null; text?: string; previous?: Record<string, unknown> } = {}) {
+      const { rate = 24000, text = TWO_COURTS, previous = {} } = opts;
+      const base = await fixture(4);
+      await prisma.session.update({
+        where: { code: base.sessionCode },
+        data: {
+          createdAt: new Date(Date.now() - 86400000),
+          billConfig: JSON.stringify({ ...baseConfig, courtFeeSatang: 144000, hostFeeSatang: 1000, ...previous }),
+        },
+      });
+      const code = randomUUID();
+      await prisma.session.create({
+        data: { code, groupId: base.groupCode, courtCount: 3, rawImportText: text, courtRateSatang: rate },
+      });
+      const get = async () => (await request(server).get(`/sessions/${code}/bill`).expect(200)).body;
+      const save = async (over: Record<string, unknown>) =>
+        (await request(server).post(`/sessions/${code}/bill-config`).send({ ...baseConfig, ...over }).expect(201)).body;
+      return { ...base, code, get, save };
+    }
+    const pair = (body: { config: Record<string, unknown> }) => [
+      body.config['courtFeeSatang'], body.config['courtRateSatang'], body.config['courtMinutes'],
+    ];
+
+    it('starts the fee from the rate and the list hours, and still copies the other values', async () => {
+      const w = await week();
+      try {
+        const body = await w.get();
+        expect(pair(body)).toEqual([96000, 24000, 240]);
+        expect(body.config.hostFeeSatang).toBe(1000);
+        expect(body.session).toMatchObject({ courtRateSatang: 24000, courtCount: 3, listCourtCount: 2 });
+      } finally { await w.cleanup(); }
+    });
+
+    it('leaves the fee blank when the list has no times, never last week\'s total', async () => {
+      const w = await week({ text: '' });
+      try {
+        const body = await w.get();
+        expect(pair(body)).toEqual([null, 24000, null]);
+        expect(body.result.warnings).toContain('MISSING_COURT_FEE');
+      } finally { await w.cleanup(); }
+    });
+
+    it('a session without a rate keeps the copied total and no calculation', async () => {
+      const w = await week({ rate: null, previous: { courtRateSatang: 24000, courtMinutes: 360 } });
+      try {
+        expect(pair(await w.get())).toEqual([144000, null, null]);
+      } finally { await w.cleanup(); }
+    });
+
+    it('calculates the fee from the saved hours, ignoring the sent total', async () => {
+      const w = await week();
+      try {
+        const saved = await w.save({ courtFeeSatang: 1, courtRateSatang: 24000, courtMinutes: 360 });
+        expect(pair(saved)).toEqual([144000, 24000, 360]);
+        expect(pair(await w.get())).toEqual([144000, 24000, 360]);
+      } finally { await w.cleanup(); }
+    });
+
+    it('keeps a hand-typed total', async () => {
+      const w = await week();
+      try {
+        const saved = await w.save({ courtFeeSatang: 100000, courtRateSatang: null, courtMinutes: null });
+        expect(pair(saved)).toEqual([100000, null, null]);
+      } finally { await w.cleanup(); }
+    });
+
+    it('an older tab that omits the fields keeps the calculation unless it changed the total', async () => {
+      const w = await week();
+      try {
+        expect(pair(await w.save({ courtFeeSatang: 96000 }))).toEqual([96000, 24000, 240]);
+        expect(pair(await w.save({ courtFeeSatang: 50000 }))).toEqual([50000, null, null]);
+      } finally { await w.cleanup(); }
+    });
+
+    it('with hours unknown the sent total is not stored', async () => {
+      const w = await week();
+      try {
+        expect(pair(await w.save({ courtFeeSatang: 50000, courtRateSatang: 24000, courtMinutes: null }))).toEqual([
+          null, 24000, null,
+        ]);
+      } finally { await w.cleanup(); }
+    });
+
+    it('does not move a saved fee when the list text changes', async () => {
+      const w = await week();
+      try {
+        await w.save({ courtFeeSatang: 96000, courtRateSatang: 24000, courtMinutes: 240 });
+        await prisma.session.update({ where: { code: w.code }, data: { rawImportText: '' } });
+        expect(pair(await w.get())).toEqual([96000, 24000, 240]);
+      } finally { await w.cleanup(); }
+    });
+  });
+
   describe('shuttle bill and bill ready', () => {
     const cfg = (over: Record<string, unknown> = {}) => ({
       model: 'fair', courtFeeSatang: 0, courtSplit: 'equal', shuttleSplit: 'byGames',

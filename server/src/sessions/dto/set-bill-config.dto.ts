@@ -17,6 +17,9 @@ export class BillOverrideDto {
 export class SetBillConfigDto {
   @IsIn(BILL_MODELS) model!: BillModel;
   @ValidateIf((_, v) => v !== null) @IsInt() @Min(0) @Max(MAX) courtFeeSatang!: number | null;
+  // Optional on input so an older open tab still saves; see BillService for what absent means.
+  @IsOptional() @IsInt() @Min(1) @Max(10_000_000) courtRateSatang?: number | null;
+  @IsOptional() @IsInt() @Min(1) @Max(100_000) courtMinutes?: number | null;
   @IsIn(SPLIT_MODES) courtSplit!: SplitMode;
   @IsIn(SPLIT_MODES) shuttleSplit!: SplitMode;
   @IsInt() @Min(0) @Max(MAX) perGameRateSatang!: number;

@@ -10,6 +10,7 @@ import { SessionLock } from './session-lock.js';
 import type { SetBillConfigDto } from './dto/set-bill-config.dto.js';
 import type { SetBillMethodDto } from './dto/set-bill-method.dto.js';
 import { parsePaymentState, serializePaymentState } from './payment-card-state.js';
+import { courtFeeSatang, courtTimeFromRoster } from '../../../engines/court-fee.ts';
 
 export interface BillResponse {
   session: {
@@ -17,6 +18,11 @@ export interface BillResponse {
     shuttleCount: number | null; shuttlePriceSatang: number | null;
     /** The session's snapshot: true means shuttle use is tracked per game. */
     shuttleToolsEnabled: boolean;
+    /** The group's rate as copied to this session, for offering the calculation again. */
+    courtRateSatang: number | null;
+    courtCount: number | null;
+    /** Courts the pasted list states, to flag a session that runs a different number. */
+    listCourtCount: number | null;
   };
   config: BillConfig;
   configSource: 'saved' | 'previous' | 'default';
@@ -46,6 +52,29 @@ export interface BillResponse {
    * a client must hide final amounts and refuse to copy while this is false.
    */
   readyToCopy: boolean;
+}
+
+/**
+ * The court fee to store, with the rate and hours behind it. With a rate the server does the sum and the
+ * sent total is ignored; without one the sent total stands. An older tab sends neither field: it keeps the
+ * calculation unless it changed the total, which then counts as typed by hand.
+ */
+function resolveCourtFee(
+  dto: SetBillConfigDto,
+  effective: BillConfig
+): Pick<BillConfig, 'courtFeeSatang' | 'courtRateSatang' | 'courtMinutes'> {
+  const omitted = dto.courtRateSatang === undefined && dto.courtMinutes === undefined;
+  if (omitted && dto.courtFeeSatang !== effective.courtFeeSatang) {
+    return { courtFeeSatang: dto.courtFeeSatang, courtRateSatang: null, courtMinutes: null };
+  }
+  const rate = dto.courtRateSatang === undefined ? effective.courtRateSatang : dto.courtRateSatang;
+  if (rate === null) return { courtFeeSatang: dto.courtFeeSatang, courtRateSatang: null, courtMinutes: null };
+  const minutes = dto.courtMinutes === undefined ? effective.courtMinutes : dto.courtMinutes;
+  return {
+    courtFeeSatang: minutes === null ? null : courtFeeSatang(rate, minutes),
+    courtRateSatang: rate,
+    courtMinutes: minutes,
+  };
 }
 
 /**
@@ -131,6 +160,9 @@ export class BillService {
         code: session.code, date: session.date, venue: session.venue, endedAt: session.endedAt,
         shuttleCount: session.shuttleCount, shuttlePriceSatang: session.shuttlePriceSatang,
         shuttleToolsEnabled: advanced,
+        courtRateSatang: session.courtRateSatang,
+        courtCount: session.courtCount,
+        listCourtCount: courtTimeFromRoster(session.rawImportText, session.courtCount).listCourtCount,
       },
       config,
       configSource,
@@ -209,8 +241,10 @@ export class BillService {
       const active = await this.prisma.sessionCheckout.count({ where: { sessionId: code, model: 'perShuttle', undoneAt: null } });
       if (active > 0) throw new ConflictException({ code: 'SHUTTLE_CHARGE_LOCKED' });
     }
+    const court = resolveCourtFee(dto, effective);
     const config: BillConfig = {
       ...dto,
+      ...court,
       shuttleCharge,
       absentIds: dto.absentIds ?? effective.absentIds,
       perPlayerShuttleSatang: dto.perPlayerShuttleSatang === undefined ? effective.perPlayerShuttleSatang : dto.perPlayerShuttleSatang,

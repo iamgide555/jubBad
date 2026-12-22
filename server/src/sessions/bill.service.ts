@@ -241,7 +241,19 @@ export class BillService {
       const active = await this.prisma.sessionCheckout.count({ where: { sessionId: code, model: 'perShuttle', undoneAt: null } });
       if (active > 0) throw new ConflictException({ code: 'SHUTTLE_CHARGE_LOCKED' });
     }
-    const court = resolveCourtFee(dto, effective);
+    // A cleared total on a bill that was typed by hand asks for the calculation again: read the hours afresh.
+    const recalculate =
+      effective.courtRateSatang === null &&
+      session.courtRateSatang !== null &&
+      dto.courtRateSatang === session.courtRateSatang &&
+      dto.courtMinutes === null &&
+      dto.courtFeeSatang === null;
+    const court = resolveCourtFee(
+      recalculate
+        ? { ...dto, courtMinutes: courtTimeFromRoster(session.rawImportText, session.courtCount).minutes }
+        : dto,
+      effective
+    );
     const config: BillConfig = {
       ...dto,
       ...court,

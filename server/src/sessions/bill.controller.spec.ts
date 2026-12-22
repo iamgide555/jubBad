@@ -331,6 +331,24 @@ describe('SessionsController (bill)', () => {
       } finally { await w.cleanup(); }
     });
 
+    it('clearing a hand-typed total brings the list hours and the calculated fee back', async () => {
+      const w = await week();
+      try {
+        await w.save({ courtFeeSatang: 100000, courtRateSatang: null, courtMinutes: null });
+        const back = await w.save({ courtFeeSatang: null, courtRateSatang: 24000, courtMinutes: null });
+        expect(pair(back)).toEqual([96000, 24000, 240]);
+      } finally { await w.cleanup(); }
+    });
+
+    it('clearing only the hours leaves them blank', async () => {
+      const w = await week();
+      try {
+        const blank = await w.save({ courtFeeSatang: null, courtRateSatang: 24000, courtMinutes: null });
+        expect(pair(blank)).toEqual([null, 24000, null]);
+        expect(pair(await w.get())).toEqual([null, 24000, null]);
+      } finally { await w.cleanup(); }
+    });
+
     it('does not move a saved fee when the list text changes', async () => {
       const w = await week();
       try {

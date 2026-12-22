@@ -23,6 +23,9 @@ export interface BillConfig {
   model: BillModel;
   /** Actual court cost. Split in `fair`; used for the margin in every model. */
   courtFeeSatang: number | null;
+  /** The rate and court-minutes behind the court fee; see engines/bill.ts. Absent reads as none. */
+  courtRateSatang?: number | null;
+  courtMinutes?: number | null;
   courtSplit: SplitMode;
   shuttleSplit: SplitMode;
   perGameRateSatang: number;
@@ -108,6 +111,10 @@ export interface BillResponse {
     shuttlePriceSatang: number | null;
     /** This session's snapshot: true means shuttle use was tracked per game. */
     shuttleToolsEnabled: boolean;
+    /** The group's rate as copied to this session, the courts it runs, and the courts its list states. */
+    courtRateSatang?: number | null;
+    courtCount?: number | null;
+    listCourtCount?: number | null;
   };
   config: BillConfig;
   configSource: 'saved' | 'previous' | 'default';

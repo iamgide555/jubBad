@@ -20,7 +20,7 @@ const SELECT: Record<string, number> = {
   'pages/group-entry/group-entry.html': 1,
   'pages/player-roster/player-roster.html': 1,
   'pages/group-levels/group-levels.html': 1,
-  'shared/bill-settings/bill-settings.html': 11,
+  'shared/bill-settings/bill-settings.html': 12,
   'shared/shuttle-details-dialog/shuttle-details-dialog.html': 2,
   'pages/session-bill/session-bill.html': 1,
   'shared/slip-review/slip-review.html': 1,

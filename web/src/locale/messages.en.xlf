@@ -8327,6 +8327,22 @@
         <source>มีผลกับรอบที่สร้างหลังจากนี้ เว้นว่างไว้ถ้าไม่ใช้</source>
         <target>Applies to sessions created from now on. Leave blank to turn off.</target>
       </trans-unit>
+      <trans-unit id="bill.courtFee.rate" datatype="html">
+        <source>ค่าคอร์ท</source>
+        <target>Court price</target>
+      </trans-unit>
+      <trans-unit id="bill.courtHours" datatype="html">
+        <source>ชั่วโมงคอร์ท</source>
+        <target>Court-hours</target>
+      </trans-unit>
+      <trans-unit id="bill.courtHoursHint" datatype="html">
+        <source>รวมทุกคอร์ท เช่น 2 คอร์ท 2 ชั่วโมง = 4</source>
+        <target>All courts added up, e.g. 2 courts for 2 hours = 4</target>
+      </trans-unit>
+      <trans-unit id="bill.courtCountDiffers" datatype="html">
+        <source>รอบนี้เปิด <x id="INTERPOLATION" equiv-text="{{ differs.session }}"/> คอร์ท แต่ในลิสต์มี <x id="INTERPOLATION_1" equiv-text="{{ differs.list }}"/> คอร์ท เช็คชั่วโมงคอร์ทอีกครั้ง</source>
+        <target>This session has <x id="INTERPOLATION" equiv-text="{{ differs.session }}"/> courts but the list says <x id="INTERPOLATION_1" equiv-text="{{ differs.list }}"/>. Check the court-hours.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

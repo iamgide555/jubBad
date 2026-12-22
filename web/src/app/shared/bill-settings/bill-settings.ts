@@ -16,6 +16,10 @@ type MoneyField =
   | 'buffetPriceSatang' | 'startingFeeSatang' | 'hostFeeSatang' | 'walkInFeeSatang' | 'perPlayerShuttleSatang';
 const NULLABLE: ReadonlySet<MoneyField> = new Set(['courtFeeSatang', 'capSatang', 'perPlayerShuttleSatang']);
 
+/** The server's own limit on court-minutes. */
+const MAX_COURT_MINUTES = 100_000;
+const hoursText = (minutes: number | null) => (minutes === null ? '' : String(Math.round((minutes / 60) * 100) / 100));
+
 /**
  * The bill settings for one model, used by the bill page and by the early-checkout
  * dialog so that what a host sets mid-night is exactly what the end-of-night bill
@@ -36,7 +40,13 @@ const NULLABLE: ReadonlySet<MoneyField> = new Set(['courtFeeSatang', 'capSatang'
 export class BillSettings {
   protected readonly feesLockHint = feesLockHint();
   readonly config = input.required<BillConfig>();
-  readonly session = input.required<{ shuttleCount: number | null; shuttlePriceSatang: number | null }>();
+  readonly session = input.required<{
+    shuttleCount: number | null;
+    shuttlePriceSatang: number | null;
+    courtRateSatang?: number | null;
+    courtCount?: number | null;
+    listCourtCount?: number | null;
+  }>();
   readonly variant = input<'bill' | 'checkout'>('bill');
   /** checkout only: the model being quoted. The bill page follows `config().model`. */
   readonly model = input<BillModel | null>(null);
@@ -82,6 +92,47 @@ export class BillSettings {
    */
   protected readonly hostFeeLocked = computed(() => !this.paid() && this.config().hostFeeSatang === 0);
   protected readonly walkInFeeLocked = computed(() => !this.paid() && this.config().walkInFeeSatang === 0);
+
+  /** Set when the court fee is a calculation from a rate: what the sum line shows. */
+  protected readonly courtSum = computed(() => {
+    const rate = this.config().courtRateSatang;
+    return this.isCheckout() || rate == null ? null : { rate, hours: hoursText(this.config().courtMinutes ?? null) };
+  });
+  /** The session runs a different number of courts from its list, so the hours may be off. */
+  protected readonly courtCountDiffers = computed(() => {
+    const { courtCount, listCourtCount } = this.session();
+    return this.courtSum() !== null && courtCount != null && listCourtCount != null && courtCount !== listCourtCount
+      ? { session: courtCount, list: listCourtCount }
+      : null;
+  });
+
+  protected onCourtHours(text: string): void {
+    const trimmed = text.trim();
+    if (trimmed === '') {
+      this.configChange.emit({ courtMinutes: null });
+      return;
+    }
+    const minutes = /^\d+(\.\d{1,2})?$/.test(trimmed) ? Math.round(Number(trimmed) * 60) : 0;
+    if (minutes < 1 || minutes > MAX_COURT_MINUTES) {
+      this.invalid.emit('amount');
+      return;
+    }
+    this.configChange.emit({ courtMinutes: minutes });
+  }
+
+  /** A typed total replaces the calculation; a cleared one asks for it back, when the session has a rate. */
+  protected onCourtFee(text: string): void {
+    const parsed = parseShuttlePriceInput(text);
+    if (!parsed.ok) {
+      this.invalid.emit('amount');
+      return;
+    }
+    this.configChange.emit({
+      courtFeeSatang: parsed.value,
+      courtRateSatang: parsed.value === null ? (this.session().courtRateSatang ?? null) : null,
+      courtMinutes: null,
+    });
+  }
 
   protected onMoney(field: MoneyField, text: string): void {
     const parsed = parseShuttlePriceInput(text);

@@ -2,14 +2,30 @@
 @let m = effectiveModel();
 
 @if (!isCheckout()) {
+  @if (courtSum(); as sum) {
+    <div class="setting-row" data-court-sum>
+      <span class="setting-label">
+        <ng-container i18n="@@bill.courtFee.rate">ค่าคอร์ท</ng-container> {{ moneyText(sum.rate) }}฿ ×
+      </span>
+      <label class="money-field">
+        <input appSelectOnFocus type="text" inputmode="decimal" autocomplete="off" placeholder="—" data-court-hours
+          [value]="sum.hours" (change)="onCourtHours($any($event.target).value)" />
+        <span class="money-suffix" i18n="@@bill.courtHours">ชั่วโมงคอร์ท</span>
+      </label>
+    </div>
+    <p class="muted" i18n="@@bill.courtHoursHint">รวมทุกคอร์ท เช่น 2 คอร์ท 2 ชั่วโมง = 4</p>
+  }
   <div class="setting-row">
     <span class="setting-label" i18n="@@bill.courtFee">ค่าคอร์ททั้งหมด (บาท)</span>
     <label class="money-field">
-      <input appSelectOnFocus type="text" inputmode="decimal" autocomplete="off" placeholder="—"
-        [value]="moneyText(c.courtFeeSatang)" (change)="onMoney('courtFeeSatang', $any($event.target).value)" />
+      <input appSelectOnFocus type="text" inputmode="decimal" autocomplete="off" placeholder="—" data-court-fee
+        [value]="moneyText(c.courtFeeSatang)" (change)="onCourtFee($any($event.target).value)" />
       <span class="money-suffix">฿</span>
     </label>
   </div>
+  @if (courtCountDiffers(); as differs) {
+    <p class="hint" data-court-count-hint i18n="@@bill.courtCountDiffers">รอบนี้เปิด {{ differs.session }} คอร์ท แต่ในลิสต์มี {{ differs.list }} คอร์ท เช็คชั่วโมงคอร์ทอีกครั้ง</p>
+  }
   <div class="setting-row">
     <span class="setting-label" i18n="@@bill.shuttleCount">ลูกแบดที่นับจริง (ลูก)</span>
     <label class="money-field">

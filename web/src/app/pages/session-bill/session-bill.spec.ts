@@ -183,6 +183,23 @@ describe('SessionBill', () => {
     expect(el.querySelector('[data-total]')!.textContent).toContain('฿120');
   });
 
+  it('sends changed court-hours and shows the total the server answers with', async () => {
+    const body = response();
+    body.config = { ...body.config, courtRateSatang: 24000, courtMinutes: 240, courtFeeSatang: 96000 };
+    await load(body);
+    const el = fixture.nativeElement as HTMLElement;
+    const hours = el.querySelector<HTMLInputElement>('[data-court-hours]')!;
+    hours.value = '6';
+    hours.dispatchEvent(new Event('change'));
+    const req = http.expectOne(`${B}/sessions/sess1/bill-config`);
+    expect(req.request.body.courtMinutes).toBe(360);
+    expect(req.request.body.courtRateSatang).toBe(24000);
+    req.flush({ ...body, config: { ...body.config, courtMinutes: 360, courtFeeSatang: 144000 } });
+    await new Promise((r) => setTimeout(r, 0));
+    fixture.detectChanges();
+    expect(el.querySelector<HTMLInputElement>('[data-court-fee]')!.value).toBe('1440');
+  });
+
   it('shows no payment panel when the group has no LINE target', async () => {
     await load();
     http.expectOne(`${B}/sessions/sess1/payment-card`).flush(paymentPanel({ target: null }));

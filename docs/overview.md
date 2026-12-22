@@ -1441,11 +1441,27 @@ landing page and the upgrade sheet offer the trial from them.
 
 Design: `docs/archive/specs/2026-10-26-line-bot-roster-design.md` (host DM path:
 `docs/archive/specs/2026-10-28-line-host-dm-roster-design.md`); build plan:
-`docs/archive/plans/2026-10-26-line-bot-roster.md` (finished and deployed 2026-10-26). Phase 2, the
-weekly auto-post of the template, is not built and has its own spec,
-`docs/superpowers/specs/2026-10-26-line-bot-weekly-post-design.md`: LINE counts a group push once
-per member against the shared bot's monthly quota (checked 2026-10-26; the free 300 is enough for
-now).
+`docs/archive/plans/2026-10-26-line-bot-roster.md` (finished and deployed 2026-10-26). Phase 2, a
+weekly auto-post of the template, was never built: `/list` below replaced it, because a reply costs
+no push quota.
+
+**`/list` and `/ลิสต์`** (2026-12-22, `docs/superpowers/specs/2026-12-22-list-command-and-court-rate-design.md`)
+reply with the week's sign-up list: title and date, venue, times and courts, the players marked ขาประจำ
+(`Player.regular`), and empty places. Defaults live on the group (`defaultVenue`, `playDays`,
+`listSlots`, `listSize`), edited under ลิสต์และค่าคอร์ท. `engines/list-post.ts` writes it;
+`server/src/line/line-list.service.ts` decides what to answer.
+
+- The suggested date is the next play day in Bangkok time, today only before the first start. The host
+  confirms it, picks another on LINE's date picker, or types `/list 24/12`.
+- The bot saves what it wrote as `LineStarterList`, one per group and date, so it knows that date has a
+  list. **It is deliberately not a `LineRosterMessage`**: the start page's "latest roster" must never be
+  replaced by an empty list.
+- A second request for the date shows the current list: a member's captured post beats the saved one.
+  สร้างใหม่ rewrites only the saved one, so a member's post still shows until someone posts the new list.
+- Linked groups on Host and above, silent otherwise; one question and one answer per date per minute.
+  A linked host can also type it in the bot chat, for groups with direct messages on; every tap there
+  rechecks ownership, the switch and the plan. In a group the group always comes from the LINE group,
+  never from button data.
 
 A host links a group to its LINE group from `/g/:code/settings/line`: the page makes a one-time
 code (6 characters, 10 minutes, stored only as a SHA-256 hash), the host invites the shared bot

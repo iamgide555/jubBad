@@ -60,7 +60,7 @@
   - `buildList(input: { date: string; venue: string | null; slots: ListSlot[]; regulars: string[]; size: number }): string`
   - `listDateOf(text: string): string | null` (`parseLineRosterMessage(text).header.isoDate`)
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 const at = (s: string) => new Date(`${s}+07:00`);
@@ -94,10 +94,10 @@ assert.equal(
 
 Also: no venue and no slots leaves only title + numbers; 5 regulars with `size: 4` gives 5 numbered lines; `regulars: ['@Bee', 'a', 'b']` with `venue: null` parses (real `parseLineRosterMessage`) with `header.venue === null` and the line reads `1. Bee`; round trip: `parseLineRosterMessage(buildList(...))` gives the same `isoDate`, venue, `startTime`/`endTime`/`courtCount`, roster names and `size` places, `warnings` empty; `isRosterMessage(output)` true even with no regulars; `courtTimeFromRoster(output, null).minutes === 360`; `listDateOf('วัน "พฤ" 24/12/69 …\n1. A\n2. B\n3. C') === '2026-12-24'`.
 
-- [ ] **Step 2: Run** `node --experimental-strip-types --test engines/list-post.test.ts` — Expected: FAIL, module not found
-- [ ] **Step 3: Implement.** Do date arithmetic on `YYYY-MM-DD` with `Date.UTC`; Bangkok "now" is `now + 7h` read with UTC getters. Day names: `อาทิตย์ จันทร์ อังคาร พุธ พฤหัส ศุกร์ เสาร์`. Sort regulars with `localeCompare(b, 'th')`, strip `@` and newlines from names. `parseDateArg` without a year takes this year, or next when already past; accept only today … today+365.
-- [ ] **Step 4: Run** `npm run test:engines` — Expected: PASS
-- [ ] **Step 5: Commit** `feat: pick the play date and write the sign-up list`
+- [x] **Step 2: Run** `node --experimental-strip-types --test engines/list-post.test.ts` — Expected: FAIL, module not found
+- [x] **Step 3: Implement.** Do date arithmetic on `YYYY-MM-DD` with `Date.UTC`; Bangkok "now" is `now + 7h` read with UTC getters. Day names: `อาทิตย์ จันทร์ อังคาร พุธ พฤหัส ศุกร์ เสาร์`. Sort regulars with `localeCompare(b, 'th')`, strip `@` and newlines from names. `parseDateArg` without a year takes this year, or next when already past; accept only today … today+365.
+- [x] **Step 4: Run** `npm run test:engines` — Expected: PASS
+- [x] **Step 5: Commit** `feat: pick the play date and write the sign-up list`
 
 ### Task 2: Data and settings API
 
@@ -111,16 +111,16 @@ Also: no venue and no slots leaves only title + numbers; 5 regulars with `size: 
   - `PUT /groups/:code/players/:playerId/regular` body `{ regular: boolean }` → `{ id, regular }`
   - `listPlayersManage` rows and export players gain `regular`; export group gains the four fields.
 
-- [ ] **Step 1: Write the failing tests** (in `groups.controller.spec.ts`, following its court-rate block)
+- [x] **Step 1: Write the failing tests** (in `groups.controller.spec.ts`, following its court-rate block)
   - fresh group GET → `{ defaultVenue: null, playDays: [], slots: [], size: 12 }`
   - POST then GET round trips; `'  '` venue becomes null; playDays come back sorted
   - 400 for: day 7, repeated day, 5 slots, `'24:00'`, `start === end`, courts 0 and 21, size 3 and 61, venue of 121 chars; a slot `22:00`→`01:00` is accepted
   - non-owner 404 on both routes and on the regular route; a player of another group 404
   - regular defaults false, saves true, shows in `players/manage` and in export
-- [ ] **Step 2: Run** `npm --prefix server test -- src/groups/groups.controller.spec.ts` — Expected: FAIL, 404
-- [ ] **Step 3: Implement.** Back up first (`cd server && DATABASE_URL=file:./prisma/dev.db npm run db:backup`), then `DATABASE_URL=file:./prisma/dev.db npx prisma migrate dev --name line_list` and `npx prisma generate`. Check the SQL only adds columns and one table. DTO with `class-validator` (`@ValidateNested`, `@ArrayMaxSize(4)`); JSON columns are read and written only in `groups.service.ts` and `line-list.service.ts`.
-- [ ] **Step 4: Run** the same test, then `npm --prefix server run build` — Expected: PASS, no errors
-- [ ] **Step 5: Commit** `feat: list defaults and regular players`
+- [x] **Step 2: Run** `npm --prefix server test -- src/groups/groups.controller.spec.ts` — Expected: FAIL, 404
+- [x] **Step 3: Implement.** Back up first (`cd server && DATABASE_URL=file:./prisma/dev.db npm run db:backup`), then `DATABASE_URL=file:./prisma/dev.db npx prisma migrate dev --name line_list` and `npx prisma generate`. Check the SQL only adds columns and one table. DTO with `class-validator` (`@ValidateNested`, `@ArrayMaxSize(4)`); JSON columns are read and written only in `groups.service.ts` and `line-list.service.ts`.
+- [x] **Step 4: Run** the same test, then `npm --prefix server run build` — Expected: PASS, no errors
+- [x] **Step 5: Commit** `feat: list defaults and regular players`
 
 ### Task 3: `LineListService`
 
@@ -146,7 +146,7 @@ Behaviour:
 - `directTap`: every tap re-checks owner, `lineDmEnabled` and plan; refusal is `ทำรายการไม่สำเร็จ พิมพ์ /list ใหม่`.
 - Upsert drops the group's starter rows dated more than 30 days before today.
 
-- [ ] **Step 1: Write the failing tests** (`line-list.spec.ts`, module setup as `line-host-roster.spec.ts`; `now = 2026-12-22T10:00+07:00`)
+- [x] **Step 1: Write the failing tests** (`line-list.spec.ts`, module setup as `line-host-roster.spec.ts`; `now = 2026-12-22T10:00+07:00`)
   - question carries the suggested date and both actions; no play days → picker only
   - yes → text equals `buildList` with that group's regulars (non-regulars absent) and one starter row
   - second yes → "มีลิสต์แล้ว", same text even after a regular is added, still one row
@@ -157,10 +157,10 @@ Behaviour:
   - past and malformed dates → question, no row
   - direct: 0, 1, 2 groups; free plan; tap for another owner's group or DM switched off refused
   - rows gone after `unlink`, `markLeft`, `setEnabled(code, false)`, host unlink and group delete
-- [ ] **Step 2: Run** `npm --prefix server test -- src/line/line-list.spec.ts` — Expected: FAIL, module missing
-- [ ] **Step 3: Implement.** `upsert` on `groupId_date`; on `P2002` read the row back. Add the four `lineStarterList.deleteMany` calls beside the existing `lineRosterMessage.deleteMany` ones, and one in `buildDeleteGroupOps`.
-- [ ] **Step 4: Run** `npm --prefix server test -- src/line src/groups` — Expected: PASS
-- [ ] **Step 5: Commit** `feat: build and keep the /list reply`
+- [x] **Step 2: Run** `npm --prefix server test -- src/line/line-list.spec.ts` — Expected: FAIL, module missing
+- [x] **Step 3: Implement.** `upsert` on `groupId_date`; on `P2002` read the row back. Add the four `lineStarterList.deleteMany` calls beside the existing `lineRosterMessage.deleteMany` ones, and one in `buildDeleteGroupOps`.
+- [x] **Step 4: Run** `npm --prefix server test -- src/line src/groups` — Expected: PASS
+- [x] **Step 5: Commit** `feat: build and keep the /list reply`
 
 ### Task 4: Webhook routing
 
@@ -174,11 +174,11 @@ Behaviour: group `message` matching the command → `groupFor`, `ask`, reply; ne
 
 Cooldown (group only, 60 s, stamped only when something was replied), one map keyed: question `<lineGroupId>:ask`; list `<lineGroupId>:y:<date>`; remake `<lineGroupId>:<n|nc>:<date>`. `/list 24/12` uses the list key.
 
-- [ ] **Step 1: Write the failing tests:** `/list` and `/ลิสต์` reply in a linked group; `/list please` and unlinked or free groups are silent; second `/list` within a minute silent, after it replies; `ใช่` then the same list again within a minute silent, but สร้างใหม่ right after ใช่ answers; picker postback uses `params.date`; a group postback with another group's code appended acts on the event's group; direct `/list` from a host answers and stores no roster; from a guest gets the welcome; existing `pr:` tap still works.
-- [ ] **Step 2: Run** `npm --prefix server test -- src/line/line-webhook.spec.ts` — Expected: FAIL, no reply
-- [ ] **Step 3: Implement** as above.
-- [ ] **Step 4: Run** `npm --prefix server test` and `npm --prefix server run lint` — Expected: PASS
-- [ ] **Step 5: Commit** `feat: /list in LINE groups and the host chat`
+- [x] **Step 1: Write the failing tests:** `/list` and `/ลิสต์` reply in a linked group; `/list please` and unlinked or free groups are silent; second `/list` within a minute silent, after it replies; `ใช่` then the same list again within a minute silent, but สร้างใหม่ right after ใช่ answers; picker postback uses `params.date`; a group postback with another group's code appended acts on the event's group; direct `/list` from a host answers and stores no roster; from a guest gets the welcome; existing `pr:` tap still works.
+- [x] **Step 2: Run** `npm --prefix server test -- src/line/line-webhook.spec.ts` — Expected: FAIL, no reply
+- [x] **Step 3: Implement** as above.
+- [x] **Step 4: Run** `npm --prefix server test` and `npm --prefix server run lint` — Expected: PASS
+- [x] **Step 5: Commit** `feat: /list in LINE groups and the host chat`
 
 ### Task 5: Settings page
 
@@ -190,11 +190,11 @@ Cooldown (group only, 60 s, stamped only when something was replied), one map ke
 
 Behaviour: section `court` keeps its URL; title and group-home row become `ลิสต์และค่าคอร์ท` / "List and court fee". The rate box stays as is (saves on change). Below it the panel: สนามประจำ (`app-venue-search`), วันที่เล่นประจำ (7 checkboxes), เวลาและคอร์ท (up to 4 rows: two `type="time"` inputs, courts box, remove; เพิ่มช่วงเวลา), จำนวนที่รับ, one บันทึก button with saved/failed messages. Hint under it: `พิมพ์ /list ในกลุ่ม LINE เพื่อให้บอทสร้างลิสต์`. Controls 44px.
 
-- [ ] **Step 1: Write the failing tests:** loads saved values; save posts `{defaultVenue:'KIP', playDays:[0,4], slots:[{start:'19:00',end:'22:00',courts:2}], size:12}`; add stops at 4 rows; a half-filled row or bad size shows an error and posts nothing; load failure disables save; group home row shows the new label.
-- [ ] **Step 2: Run** `npm --prefix web test` — Expected: FAIL
-- [ ] **Step 3: Implement**, following `pay-account-panel`; number boxes get `appSelectOnFocus`; add their counts to the coverage spec.
-- [ ] **Step 4: Run** `npm --prefix web test` and `npm --prefix web run build` — Expected: PASS
-- [ ] **Step 5: Commit** `feat: list defaults in group settings`
+- [x] **Step 1: Write the failing tests:** loads saved values; save posts `{defaultVenue:'KIP', playDays:[0,4], slots:[{start:'19:00',end:'22:00',courts:2}], size:12}`; add stops at 4 rows; a half-filled row or bad size shows an error and posts nothing; load failure disables save; group home row shows the new label.
+- [x] **Step 2: Run** `npm --prefix web test` — Expected: FAIL
+- [x] **Step 3: Implement**, following `pay-account-panel`; number boxes get `appSelectOnFocus`; add their counts to the coverage spec.
+- [x] **Step 4: Run** `npm --prefix web test` and `npm --prefix web run build` — Expected: PASS
+- [x] **Step 5: Commit** `feat: list defaults in group settings`
 
 ### Task 6: ขาประจำ column
 
@@ -204,18 +204,18 @@ Behaviour: section `court` keeps its URL; title and group-home row become `ล�
 - Consumes: regular route.
 - Produces: `ManagedPlayer.regular: boolean`; `RosterService.setRegular(code, playerId, regular)`
 
-- [ ] **Step 1: Write the failing tests:** column ขาประจำ / "Regular" with a checkbox per row, labelled with the player's name; ticking sends `{regular:true}`; a failed save puts the box back and shows an error; edit mode `colspan` covers the new column (8 paid, 5 free).
-- [ ] **Step 2: Run** `npm --prefix web test` — Expected: FAIL
-- [ ] **Step 3: Implement**; the box is a 44px target and the table still scrolls sideways on a phone.
-- [ ] **Step 4: Run** `npm --prefix web test` — Expected: PASS
-- [ ] **Step 5: Commit** `feat: mark regular players`
+- [x] **Step 1: Write the failing tests:** column ขาประจำ / "Regular" with a checkbox per row, labelled with the player's name; ticking sends `{regular:true}`; a failed save puts the box back and shows an error; edit mode `colspan` covers the new column (8 paid, 5 free).
+- [x] **Step 2: Run** `npm --prefix web test` — Expected: FAIL
+- [x] **Step 3: Implement**; the box is a 44px target and the table still scrolls sideways on a phone.
+- [x] **Step 4: Run** `npm --prefix web test` — Expected: PASS
+- [x] **Step 5: Commit** `feat: mark regular players`
 
 ### Task 7: Docs and checks
 
-- [ ] **Step 1:** `docs/overview.md`: a `/list` part under the LINE bot (date rule, starter list kept apart, member post wins, Host plan).
-- [ ] **Step 2:** Move `docs/superpowers/specs/2026-10-26-line-bot-weekly-post-design.md` to `docs/archive/specs/` with a line saying `/list` replaced it, never built. Spec status → "stage 1 deployed, stage 2 built".
-- [ ] **Step 3:** `npm test`; `npm --prefix server run lint` and `run build`; `npm --prefix web run build` — Expected: all pass
-- [ ] **Step 4:** Browser check at 390px on a scratch DB copy and own ports (never the owner's dev servers): settings save and reload, ขาประจำ tick survives reload, both languages.
-- [ ] **Step 5: Commit** `docs: /list command`
+- [x] **Step 1:** `docs/overview.md`: a `/list` part under the LINE bot (date rule, starter list kept apart, member post wins, Host plan).
+- [x] **Step 2:** Move `docs/superpowers/specs/2026-10-26-line-bot-weekly-post-design.md` to `docs/archive/specs/` with a line saying `/list` replaced it, never built. Spec status → "stage 1 deployed, stage 2 built".
+- [x] **Step 3:** `npm test`; `npm --prefix server run lint` and `run build`; `npm --prefix web run build` — Expected: all pass
+- [x] **Step 4:** Browser check at 390px on a scratch DB copy and own ports (never the owner's dev servers): settings save and reload, ขาประจำ tick survives reload, both languages.
+- [x] **Step 5: Commit** `docs: /list command`
 
 **Left for the owner (real LINE):** `/list` in a group, the date picker on a phone and on LINE for PC, the direct chat with two groups.

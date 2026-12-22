@@ -45,3 +45,31 @@
   width: 4.5rem;
   text-align: center;
 }
+
+/* The global styles stretch inputs and space labels for stacked forms; these rows sit side by side. */
+.days {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+.day {
+  margin: 0;
+}
+
+.day input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  min-height: 0;
+  margin: 0;
+}
+
+.slot input[type='time'] {
+  width: 8rem;
+  flex: 0 0 auto;
+}
+
+.slot .count {
+  width: 3.5rem;
+}

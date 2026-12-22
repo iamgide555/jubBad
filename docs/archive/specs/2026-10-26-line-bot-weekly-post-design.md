@@ -1,6 +1,8 @@
 # LINE bot weekly auto-post (phase 2) — design
 
-Status: **not built.** Phase 1 (roster capture, linking, start pre-fill) is built and
+Status: **not built, replaced 2026-12-22 by `/list`** (`docs/superpowers/specs/2026-12-22-list-command-and-court-rate-design.md`).
+
+Original status: **not built.** Phase 1 (roster capture, linking, start pre-fill) is built and
 deployed: see `docs/archive/specs/2026-10-26-line-bot-roster-design.md`. The LINE push-quota
 check is done (below); the owner decided to build this when it is wanted, not speculatively.
 Items marked **(my call)** were decided by the writer, not the owner.

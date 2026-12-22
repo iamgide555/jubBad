@@ -178,3 +178,10 @@
   min-width: var(--tap);
   min-height: var(--tap);
 }
+
+.regular-box input {
+  width: 1.5rem;
+  height: 1.5rem;
+  min-height: 0;
+  margin: 0;
+}

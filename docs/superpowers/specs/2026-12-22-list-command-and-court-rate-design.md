@@ -1,6 +1,6 @@
 # `/list` in LINE, and court fee from a rate per hour: design
 
-Status: **approved by the owner 2026-12-22; stage 1 (court fee) built on `feat/court-rate`, not merged or deployed. Stage 2 (`/list`) not built.** Items marked **(my call)** were decided by the
+Status: **approved by the owner 2026-12-22; stage 1 (court fee) deployed 2026-12-22; stage 2 (`/list`) built on `feat/line-list`, not merged or deployed.** Items marked **(my call)** were decided by the
 writer, not the owner. Replaces `2026-10-26-line-bot-weekly-post-design.md` (automatic weekly post), which was
 never built.
 

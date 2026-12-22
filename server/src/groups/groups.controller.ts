@@ -17,6 +17,8 @@ import { SetPayCollectorDto } from './dto/set-pay-collector.dto.js';
 import { SetShuttleToolsDto } from './dto/set-shuttle-tools.dto.js';
 import { SetGamePointsDto } from './dto/set-game-points.dto.js';
 import { SetCourtRateDto } from './dto/set-court-rate.dto.js';
+import { SetListSettingsDto } from './dto/set-list-settings.dto.js';
+import { SetPlayerRegularDto } from './dto/set-player-regular.dto.js';
 
 @Controller('groups')
 export class GroupsController {
@@ -135,6 +137,17 @@ export class GroupsController {
     return this.groupsService.setCourtRate(code, dto.courtRateSatang);
   }
 
+  /** What `/list` in LINE writes. Owner-only, free on every plan (the command itself needs Host). */
+  @Get(':code/list-settings')
+  getListSettings(@Param('code') code: string) {
+    return this.groupsService.getListSettings(code);
+  }
+
+  @Post(':code/list-settings')
+  setListSettings(@Param('code') code: string, @Body() dto: SetListSettingsDto) {
+    return this.groupsService.setListSettings(code, dto);
+  }
+
   /**
    * Advanced host tools switch (numbered shuttles, early checkout). Owner-only
    * like every non-@Public group route — the OwnershipGuard 404s a mismatch.
@@ -223,6 +236,11 @@ export class GroupsController {
    * `updatePlayer` — a level is host-only, never reachable without the
    * host's session cookie.
    */
+  @Put(':code/players/:playerId/regular')
+  setPlayerRegular(@Param('code') code: string, @Param('playerId') playerId: string, @Body() dto: SetPlayerRegularDto) {
+    return this.groupsService.setPlayerRegular(code, playerId, dto.regular);
+  }
+
   @Put(':code/players/:playerId/level')
   updatePlayerLevel(
     @Param('code') code: string,

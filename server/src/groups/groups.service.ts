@@ -1,4 +1,6 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import type { ListSlot } from '../../../engines/list-post.ts';
+import type { SetListSettingsDto } from './dto/set-list-settings.dto.js';
 import { Prisma } from '@prisma/client';
 import { computeRatingTracks, STARTING_RATING } from '../../../engines/elo.ts';
 import { matchRoster } from '../../../engines/fuzzy-match.ts';
@@ -197,6 +199,41 @@ export class GroupsService {
     return { courtRateSatang };
   }
 
+  async getListSettings(code: string) {
+    const group = await this.prisma.group.findUnique({
+      where: { code },
+      select: { defaultVenue: true, playDays: true, listSlots: true, listSize: true },
+    });
+    if (!group) throw new NotFoundException();
+    return {
+      defaultVenue: group.defaultVenue,
+      playDays: JSON.parse(group.playDays) as number[],
+      slots: JSON.parse(group.listSlots) as ListSlot[],
+      size: group.listSize,
+    };
+  }
+
+  async setListSettings(code: string, dto: SetListSettingsDto) {
+    const group = await this.prisma.group.findUnique({ where: { code }, select: { code: true } });
+    if (!group) throw new NotFoundException();
+    await this.prisma.group.update({
+      where: { code },
+      data: {
+        defaultVenue: dto.defaultVenue || null,
+        playDays: JSON.stringify([...dto.playDays].sort((a, b) => a - b)),
+        listSlots: JSON.stringify(dto.slots.map(({ start, end, courts }) => ({ start, end, courts }))),
+        listSize: dto.size,
+      },
+    });
+    return this.getListSettings(code);
+  }
+
+  async setPlayerRegular(code: string, playerId: string, regular: boolean) {
+    const { count } = await this.prisma.player.updateMany({ where: { id: playerId, groupId: code }, data: { regular } });
+    if (count === 0) throw new NotFoundException();
+    return { id: playerId, regular };
+  }
+
   async getShuttleTools(code: string) {
     const group = await this.prisma.group.findUnique({ where: { code }, select: { shuttleToolsEnabled: true } });
     if (!group) throw new NotFoundException();
@@ -339,6 +376,7 @@ export class GroupsService {
         id: p.id,
         name: p.name,
         aliases: JSON.parse(p.aliases) as string[],
+        regular: p.regular,
         lineAccount: link
           ? {
               id: link.lineAccount.id,
@@ -778,6 +816,10 @@ export class GroupsService {
         crossSessionHistory: group.crossSessionHistory,
         gamePoints: group.gamePoints,
         courtRateSatang: group.courtRateSatang,
+        defaultVenue: group.defaultVenue,
+        playDays: JSON.parse(group.playDays) as number[],
+        listSlots: JSON.parse(group.listSlots) as ListSlot[],
+        listSize: group.listSize,
       },
       // Owner-only like the rest of the export: the effective ladder and each
       // player's saved level, rating anchor and when it took effect. Never in a public view.
@@ -790,6 +832,7 @@ export class GroupsService {
         id: p.id,
         name: p.name,
         aliases: JSON.parse(p.aliases) as string[],
+        regular: p.regular,
         level: p.level,
         levelSeed: p.levelSeed,
         levelSetAt: p.levelSetAt,

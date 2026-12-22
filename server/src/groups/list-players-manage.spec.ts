@@ -53,6 +53,7 @@ describe('GroupsService.listPlayersManage', () => {
         rating: 1200,
         singlesRating: null,
         winRate: null,
+        regular: false,
         lineAccount: null,
       },
     ]);

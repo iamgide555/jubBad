@@ -1003,6 +1003,7 @@ describe('GroupsController', () => {
             rating: 1200,
             singlesRating: null,
             winRate: null,
+            regular: false,
             lineAccount: null,
           },
         ]);
@@ -1418,6 +1419,64 @@ describe('GroupsController', () => {
         expect((await request(server).get(`/groups/${code}/court-rate`)).body).toEqual({ courtRateSatang: null });
       } finally {
         await clean(code);
+      }
+    });
+
+    const DEFAULTS = { defaultVenue: null, playDays: [], slots: [], size: 12 };
+    const slot = { start: '19:00', end: '22:00', courts: 2 };
+    const filled = { defaultVenue: 'KIP Complex', playDays: [4, 0], slots: [slot, { start: '22:00', end: '01:00', courts: 1 }], size: 16 };
+
+    it('keeps the /list defaults, and exports them', async () => {
+      const code = await newGroup();
+      try {
+        expect((await request(server).get(`/groups/${code}/list-settings`).expect(200)).body).toEqual(DEFAULTS);
+        const stored = { ...filled, playDays: [0, 4] };
+        expect((await request(server).post(`/groups/${code}/list-settings`).send(filled).expect(201)).body).toEqual(stored);
+        expect((await request(server).get(`/groups/${code}/list-settings`)).body).toEqual(stored);
+        const exported = (await request(server).get(`/groups/${code}/export`)).body.group;
+        expect(exported).toMatchObject({ defaultVenue: 'KIP Complex', playDays: [0, 4], listSlots: stored.slots, listSize: 16 });
+        const blank = await request(server).post(`/groups/${code}/list-settings`).send({ ...filled, defaultVenue: '  ' }).expect(201);
+        expect(blank.body.defaultVenue).toBeNull();
+      } finally {
+        await clean(code);
+      }
+    });
+
+    it('refuses /list defaults it could not write a list from', async () => {
+      const code = await newGroup();
+      try {
+        for (const bad of [
+          { playDays: [7] }, { playDays: [4, 4] }, { playDays: undefined },
+          { slots: [slot, slot, slot, slot, slot] }, { slots: [{ ...slot, start: '24:00' }] },
+          { slots: [{ ...slot, end: slot.start }] }, { slots: [{ ...slot, courts: 0 }] }, { slots: [{ ...slot, courts: 21 }] },
+          { size: 3 }, { size: 61 }, { defaultVenue: 'x'.repeat(121) },
+        ]) {
+          await request(server).post(`/groups/${code}/list-settings`).send({ ...filled, ...bad }).expect(400);
+        }
+        expect((await request(server).get(`/groups/${code}/list-settings`)).body).toEqual(DEFAULTS);
+      } finally {
+        await clean(code);
+      }
+    });
+
+    it('marks a player as a regular, off until ticked', async () => {
+      const code = await newGroup();
+      const other = await newGroup();
+      try {
+        const player = await prisma.player.create({ data: { groupId: code, name: 'Regular', aliases: '[]' } });
+        const row = async () => (await request(server).get(`/groups/${code}/players/manage`)).body[0].regular;
+        expect(await row()).toBe(false);
+        const saved = await request(server).put(`/groups/${code}/players/${player.id}/regular`).send({ regular: true }).expect(200);
+        expect(saved.body).toEqual({ id: player.id, regular: true });
+        expect(await row()).toBe(true);
+        expect((await request(server).get(`/groups/${code}/export`)).body.players[0].regular).toBe(true);
+        await request(server).put(`/groups/${other}/players/${player.id}/regular`).send({ regular: false }).expect(404);
+        await request(server).put(`/groups/${code}/players/${player.id}/regular`).send({ regular: 'yes' }).expect(400);
+        expect(await row()).toBe(true);
+      } finally {
+        await prisma.player.deleteMany({ where: { groupId: code } });
+        await clean(code);
+        await clean(other);
       }
     });
 

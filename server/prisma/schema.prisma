@@ -33,6 +33,13 @@ model Group {
   /// Court price per court per hour in satang; null means off. Copied to
   /// Session.courtRateSatang when a session is created.
   courtRateSatang     Int?
+  /// What `/list` in LINE writes (engines/list-post.ts). playDays is a JSON list of
+  /// weekdays 0 (Sunday) to 6; listSlots a JSON list of { start, end, courts }.
+  defaultVenue        String?
+  playDays            String  @default("[]")
+  listSlots           String  @default("[]")
+  listSize            Int     @default(12)
+  lineStarterLists    LineStarterList[]
   /// Points that win one game: 11, 15 or 21. Only drives score auto-fill on the
   /// court card. Read live, not snapshotted per session.
   gamePoints          Int     @default(21)
@@ -122,6 +129,22 @@ model LineRosterMessage {
   direct        Boolean  @default(false)
 
   @@index([groupId, postedAt])
+}
+
+/// The sign-up list the bot itself wrote for `/list`, one per group and date, so it
+/// knows the date already has one. Kept apart from LineRosterMessage: the start page
+/// never reads it, so it cannot hide the list members actually signed.
+model LineStarterList {
+  id        String   @id @default(cuid())
+  groupId   String
+  group     Group    @relation(fields: [groupId], references: [code], onDelete: Cascade)
+  /// YYYY-MM-DD, Bangkok.
+  date      String
+  text      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([groupId, date])
 }
 
 /// Shared across every host: the roster-entry venue field searches this list.
@@ -251,6 +274,8 @@ model Player {
   groupId String
   name    String
   aliases String // JSON-encoded string[]
+  /// ขาประจำ: pre-filled into the `/list` sign-up list.
+  regular Boolean @default(false)
   age     Int?
   email   String?
   phone   String?

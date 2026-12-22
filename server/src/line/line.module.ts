@@ -12,6 +12,7 @@ import { LineHostController } from './line-host.controller.js';
 import { LineHostRosterService } from './line-host-roster.service.js';
 import { LineHostService } from './line-host.service.js';
 import { LineLinkService } from './line-link.service.js';
+import { LineListService } from './line-list.service.js';
 import { LineRosterService } from './line-roster.service.js';
 import { LineShareController } from './line-share.controller.js';
 import { LineSummaryController } from './line-summary.controller.js';
@@ -34,6 +35,7 @@ import { LineWebhookService } from './line-webhook.service.js';
     LineHostRosterService,
     LineHostService,
     LineLinkService,
+    LineListService,
     LineRosterService,
     LineSummaryService,
     LineWebhookService

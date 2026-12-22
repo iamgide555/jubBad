@@ -176,6 +176,7 @@ export class LineLinkService {
           data: { lineGroupId: null, lineGroupName: null, lineLinkedAt: null, lineLeftAt: null },
         }),
         this.prisma.lineRosterMessage.deleteMany({ where: { groupId: groupCode } }),
+        this.prisma.lineStarterList.deleteMany({ where: { groupId: groupCode } }),
         this.prisma.lineLinkCode.deleteMany({ where: { groupId: groupCode } }),
       ]);
       if (group?.lineGroupId) await this.leaveQuietly(group.lineGroupId);
@@ -195,6 +196,7 @@ export class LineLinkService {
           data: { lineGroupId: null, lineGroupName: null, lineLinkedAt: null, lineLeftAt: now },
         }),
         this.prisma.lineRosterMessage.deleteMany({ where: { groupId: group.code } }),
+        this.prisma.lineStarterList.deleteMany({ where: { groupId: group.code } }),
         this.prisma.lineLinkCode.deleteMany({ where: { groupId: group.code } }),
       ]);
     });

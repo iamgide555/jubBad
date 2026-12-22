@@ -960,6 +960,7 @@ export class GroupsService {
       // Explicit like the rest, though the schema also cascades them: the LINE bot's
       // stored roster messages and unredeemed link codes must not outlive the group.
       this.prisma.lineRosterMessage.deleteMany({ where: { groupId: code } }),
+      this.prisma.lineStarterList.deleteMany({ where: { groupId: code } }),
       this.prisma.lineLinkCode.deleteMany({ where: { groupId: code } }),
       this.prisma.group.delete({ where: { code } }),
     ];

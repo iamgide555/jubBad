@@ -161,6 +161,7 @@ export class LineHostService {
       this.prisma.lineRosterMessage.deleteMany({
         where: { groupId: groupCode, direct: true },
       }),
+      this.prisma.lineStarterList.deleteMany({ where: { groupId: groupCode } }),
     ]);
     return false;
   }
@@ -254,6 +255,7 @@ export class LineHostService {
       this.prisma.lineRosterMessage.deleteMany({
         where: { direct: true, group: { ownerId: userId } },
       }),
+      this.prisma.lineStarterList.deleteMany({ where: { group: { ownerId: userId } } }),
       this.prisma.lineUserLinkCode.deleteMany({ where: { userId } }),
       this.prisma.linePendingRoster.deleteMany({ where: { userId } }),
     ]);

@@ -183,6 +183,20 @@ export class GroupsService {
     return { gamePoints };
   }
 
+  async getCourtRate(code: string) {
+    const group = await this.prisma.group.findUnique({ where: { code }, select: { courtRateSatang: true } });
+    if (!group) throw new NotFoundException();
+    return { courtRateSatang: group.courtRateSatang };
+  }
+
+  /** Sessions already created keep the rate they were given. */
+  async setCourtRate(code: string, courtRateSatang: number | null) {
+    const group = await this.prisma.group.findUnique({ where: { code }, select: { code: true } });
+    if (!group) throw new NotFoundException();
+    await this.prisma.group.update({ where: { code }, data: { courtRateSatang } });
+    return { courtRateSatang };
+  }
+
   async getShuttleTools(code: string) {
     const group = await this.prisma.group.findUnique({ where: { code }, select: { shuttleToolsEnabled: true } });
     if (!group) throw new NotFoundException();
@@ -763,6 +777,7 @@ export class GroupsService {
         shuttleToolsEnabled: group.shuttleToolsEnabled,
         crossSessionHistory: group.crossSessionHistory,
         gamePoints: group.gamePoints,
+        courtRateSatang: group.courtRateSatang,
       },
       // Owner-only like the rest of the export: the effective ladder and each
       // player's saved level, rating anchor and when it took effect. Never in a public view.
@@ -786,6 +801,7 @@ export class GroupsService {
         venue: s.venue,
         courtCount: s.courtCount,
         mode: s.mode,
+        courtRateSatang: s.courtRateSatang,
         shuttleToolsEnabled: s.shuttleToolsEnabled,
         crossSessionHistory: s.crossSessionHistory,
         courtFormats: parseCourtFormats(s.courtFormats),

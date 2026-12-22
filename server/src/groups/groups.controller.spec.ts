@@ -1391,6 +1391,36 @@ describe('GroupsController', () => {
       }
     });
 
+    it('keeps a court price per hour, off until the owner sets one', async () => {
+      const code = await newGroup();
+      try {
+        expect((await request(server).get(`/groups/${code}/court-rate`).expect(200)).body).toEqual({ courtRateSatang: null });
+        const saved = await request(server).post(`/groups/${code}/court-rate`).send({ courtRateSatang: 24000 }).expect(201);
+        expect(saved.body).toEqual({ courtRateSatang: 24000 });
+        expect((await request(server).get(`/groups/${code}/court-rate`)).body).toEqual({ courtRateSatang: 24000 });
+        await prisma.session.create({ data: { code: randomUUID(), groupId: code, rawImportText: '', courtRateSatang: 18000 } });
+        const exported = (await request(server).get(`/groups/${code}/export`)).body;
+        expect(exported.group.courtRateSatang).toBe(24000);
+        expect(exported.sessions.map((x: { courtRateSatang: number | null }) => x.courtRateSatang)).toEqual([18000]);
+        await request(server).post(`/groups/${code}/court-rate`).send({ courtRateSatang: null }).expect(201);
+        expect((await request(server).get(`/groups/${code}/court-rate`)).body).toEqual({ courtRateSatang: null });
+      } finally {
+        await clean(code);
+      }
+    });
+
+    it('accepts only a whole positive satang rate or null', async () => {
+      const code = await newGroup();
+      try {
+        for (const courtRateSatang of [undefined, 0, -1, 1.5, '240', 10_000_001]) {
+          await request(server).post(`/groups/${code}/court-rate`).send({ courtRateSatang }).expect(400);
+        }
+        expect((await request(server).get(`/groups/${code}/court-rate`)).body).toEqual({ courtRateSatang: null });
+      } finally {
+        await clean(code);
+      }
+    });
+
     it('includes the group flag and every session snapshot in the export', async () => {
       const code = await newGroup();
       try {

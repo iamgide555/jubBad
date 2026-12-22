@@ -512,7 +512,7 @@ export class SessionsService {
       return await this.prisma.$transaction(async (tx) => {
         const group = await tx.group.findUnique({
           where: { code: dto.groupCode },
-          select: { code: true, ownerId: true, shuttleToolsEnabled: true, crossSessionHistory: true, levelLadder: true, levelLadderRevision: true },
+          select: { code: true, ownerId: true, shuttleToolsEnabled: true, crossSessionHistory: true, courtRateSatang: true, levelLadder: true, levelLadderRevision: true },
         });
         // "No such group" and "a real group, not yours" get the identical
         // 404 — the group is named in the body, so OwnershipGuard could not
@@ -634,6 +634,7 @@ export class SessionsService {
             venueId,
             courtCount: dto.courtCount,
             rawImportText: dto.rawImportText,
+            courtRateSatang: group.courtRateSatang,
             // Snapshots: a later change to the group switches never reaches this session.
             // Both are paid, so a lapsed owner's switches snapshot off.
             shuttleToolsEnabled: group.shuttleToolsEnabled && paid,

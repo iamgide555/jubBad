@@ -30,6 +30,9 @@ model Group {
   /// (true) or only the current one (false, the default). Snapshotted onto
   /// Session.crossSessionHistory at creation, same as shuttleToolsEnabled.
   crossSessionHistory Boolean @default(false)
+  /// Court price per court per hour in satang; null means off. Copied to
+  /// Session.courtRateSatang when a session is created.
+  courtRateSatang     Int?
   /// Points that win one game: 11, 15 or 21. Only drives score auto-fill on the
   /// court card. Read live, not snapshotted per session.
   gamePoints          Int     @default(21)
@@ -327,6 +330,8 @@ model Session {
   /// Snapshot of Group.crossSessionHistory at creation: whether this session's
   /// pairing history reads every earlier session (true) or only itself.
   crossSessionHistory Boolean @default(false)
+  /// Copied from the group at creation; null means the court fee is not calculated.
+  courtRateSatang     Int?
   /// Total shuttlecocks used tonight, counted by the host at the end (not
   /// per-match) and correctable afterwards. Null means "not recorded yet",
   /// distinct from 0. Set only via SessionsService.setShuttleDetails, never

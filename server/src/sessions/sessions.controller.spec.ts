@@ -6689,6 +6689,22 @@ describe('SessionsController', () => {
       await prisma.group.deleteMany({ where: { code: groupCode } });
     };
 
+    it('copies the group court price onto each session as it is created', async () => {
+      const groupCode = await group(false);
+      try {
+        await prisma.group.update({ where: { code: groupCode }, data: { courtRateSatang: 24000 } });
+        const first = await create(groupCode).expect(201);
+        await prisma.session.update({ where: { code: first.body.code }, data: { endedAt: new Date() } });
+        await prisma.group.update({ where: { code: groupCode }, data: { courtRateSatang: 30000 } });
+        const second = await create(groupCode).expect(201);
+        const rate = async (code: string) => (await prisma.session.findUniqueOrThrow({ where: { code } })).courtRateSatang;
+        expect(await rate(first.body.code)).toBe(24000);
+        expect(await rate(second.body.code)).toBe(30000);
+      } finally {
+        await cleanup(groupCode);
+      }
+    });
+
     it('an existing, default-off group and its session read false', async () => {
       const groupCode = await group(false);
       try {

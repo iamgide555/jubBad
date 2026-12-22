@@ -80,7 +80,9 @@ The settings and the court fee are on every plan. `/list` needs the Host plan, l
   - 240 x (2 h x 2 courts) = 960.
   - 19.00-20.00 with 1 court plus 20.00-22.00 with 3 courts = 7 court-hours = 1680.
   - A line past midnight (22.00-01.00) counts as 3 hours.
-  - A time line with no court count uses its listed court numbers, else the session's court count.
+  - A time line with no court count uses its listed court numbers, else the session's court count (as created).
+  - Tightened after review: only lines above player 1 are read, and anything about time or courts that is not
+    fully understood gives a blank fee.
 - This replaces only the court fee copied from the previous session. Every other copied value stays as today.
 - **The list has no times** (a manual roster, say): the court fee starts blank and the existing "ยังไม่ได้ใส่ค่าคอร์ท"
   warning shows. Last week's total is not used, because it would look right and be wrong **(my call)**.

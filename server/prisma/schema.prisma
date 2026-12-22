@@ -284,6 +284,8 @@ model Session {
   date          String?
   venue         String?
   courtCount    Int?
+  /// courtCount as created. The court fee reads it, so closing courts late cannot shrink the bill.
+  initialCourtCount Int?
   rawImportText String
   createdAt     DateTime        @default(now())
   endedAt       DateTime?

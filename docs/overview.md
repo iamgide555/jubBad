@@ -931,10 +931,17 @@ own LINE list (`engines/court-fee.ts`), so the host types nothing extra: a week
 with 2 courts is right because that week's list says so. Without this, the bill
 copied last week's court total and the host had to recompute it.
 
+- **Only the header above player 1 is read.** Real lists carry notes, chat and
+  next month's schedule under the names.
 - **Doubtful times give a blank fee, never a guess or last week's total**: no
   time line, a slot over 12 hours (12-hour writing such as 11.00-1.00), two time
-  ranges on one line (the parser reads only the first), or a slot with no court
-  count anywhere. The usual "no court fee" warning shows.
+  ranges on one line, time or court writing that cannot be read (other dashes,
+  "3 ทุ่ม", a court line with no time), several time lines where one states no
+  courts, or a counted line that spans two others. The usual "no court fee"
+  warning shows.
+- A single time line with no court count uses the court count the session was
+  **created** with (`Session.initialCourtCount`), so closing courts late does not
+  shrink the bill.
 - A line with no court count that overlaps lines that have one is a summary and
   is not counted twice.
 - The bill config keeps the rate and court-minutes it used; the server does the

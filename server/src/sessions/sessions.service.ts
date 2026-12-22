@@ -633,6 +633,7 @@ export class SessionsService {
             venue: dto.venue,
             venueId,
             courtCount: dto.courtCount,
+            initialCourtCount: dto.courtCount,
             rawImportText: dto.rawImportText,
             courtRateSatang: group.courtRateSatang,
             // Snapshots: a later change to the group switches never reaches this session.

@@ -68,7 +68,7 @@ export async function loadBillSnapshot(tx: Prisma.TransactionClient, code: strin
     if (rate === null) {
       config = { ...config, courtRateSatang: null, courtMinutes: null };
     } else {
-      const { minutes } = courtTimeFromRoster(session.rawImportText, session.courtCount);
+      const { minutes } = courtTimeFromRoster(session.rawImportText, session.initialCourtCount ?? session.courtCount);
       config = {
         ...config,
         courtRateSatang: rate,

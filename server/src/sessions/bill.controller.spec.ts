@@ -340,10 +340,26 @@ describe('SessionsController (bill)', () => {
       } finally { await w.cleanup(); }
     });
 
+    it('clearing a calculated total keeps the calculation', async () => {
+      const w = await week();
+      try {
+        const back = await w.save({ courtFeeSatang: null, courtRateSatang: 24000, courtMinutes: null });
+        expect(pair(back)).toEqual([96000, 24000, 240]);
+      } finally { await w.cleanup(); }
+    });
+
+    it('closing courts late does not shrink the fee of a list that states no count', async () => {
+      const w = await week({ text: '@ KIP\n19.00-21.00\n' });
+      try {
+        await prisma.session.update({ where: { code: w.code }, data: { initialCourtCount: 3, courtCount: 1 } });
+        expect(pair(await w.get())).toEqual([144000, 24000, 360]);
+      } finally { await w.cleanup(); }
+    });
+
     it('clearing only the hours leaves them blank', async () => {
       const w = await week();
       try {
-        const blank = await w.save({ courtFeeSatang: null, courtRateSatang: 24000, courtMinutes: null });
+        const blank = await w.save({ courtFeeSatang: 96000, courtRateSatang: 24000, courtMinutes: null });
         expect(pair(blank)).toEqual([null, 24000, null]);
         expect(pair(await w.get())).toEqual([null, 24000, null]);
       } finally { await w.cleanup(); }

@@ -6699,6 +6699,7 @@ describe('SessionsController', () => {
         const second = await create(groupCode).expect(201);
         const rate = async (code: string) => (await prisma.session.findUniqueOrThrow({ where: { code } })).courtRateSatang;
         expect(await rate(first.body.code)).toBe(24000);
+        expect((await prisma.session.findUniqueOrThrow({ where: { code: first.body.code } })).initialCourtCount).toBe(1);
         expect(await rate(second.body.code)).toBe(30000);
       } finally {
         await cleanup(groupCode);

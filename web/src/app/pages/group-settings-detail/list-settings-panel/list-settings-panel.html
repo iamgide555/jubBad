@@ -1,0 +1,56 @@
+<h2 class="list-title" i18n="@@listSettings.title">ลิสต์ลงชื่อใน LINE</h2>
+<p class="muted" i18n="@@listSettings.hint">พิมพ์ /list ในกลุ่ม LINE เพื่อให้บอทสร้างลิสต์ พร้อมรายชื่อขาประจำ</p>
+@if (loadFailed()) {
+  <p class="error" role="alert" i18n="@@group.advancedLoadFailed">โหลดการตั้งค่าไม่สำเร็จ</p>
+}
+
+<fieldset class="list-fields" [disabled]="!loaded() || busy()">
+  <span class="setting-label" i18n="@@listSettings.venue">สนามประจำ</span>
+  <app-venue-search [value]="venue()" (valueChange)="venue.set($event)" />
+
+  <span class="setting-label" id="list-days" i18n="@@listSettings.days">วันที่เล่นประจำ</span>
+  <div class="days" role="group" aria-labelledby="list-days">
+    @for (name of dayNames; track $index) {
+      <label class="day">
+        <input type="checkbox" data-play-day [checked]="playDays().includes($index)"
+          (change)="toggleDay($index, $any($event.target).checked)" />
+        {{ name }}
+      </label>
+    }
+  </div>
+
+  <span class="setting-label" i18n="@@listSettings.slots">เวลาและจำนวนคอร์ท</span>
+  @for (slot of slots(); track $index) {
+    <div class="slot">
+      <input type="time" data-slot-start i18n-aria-label="@@listSettings.start" aria-label="เวลาเริ่ม"
+        [value]="slot.start" (change)="setSlot($index, { start: $any($event.target).value })" />
+      <input type="time" data-slot-end i18n-aria-label="@@listSettings.end" aria-label="เวลาจบ"
+        [value]="slot.end" (change)="setSlot($index, { end: $any($event.target).value })" />
+      <input appSelectOnFocus class="count" type="text" inputmode="numeric" autocomplete="off" data-slot-courts
+        i18n-aria-label="@@listSettings.courts" aria-label="จำนวนคอร์ท"
+        [value]="slot.courts || ''" (change)="setSlot($index, { courts: +$any($event.target).value })" />
+      <span i18n="@@listSettings.courtsUnit">คอร์ท</span>
+      <button type="button" class="ghost" data-slot-remove (click)="removeSlot($index)" i18n="@@listSettings.remove">ลบ</button>
+    </div>
+  }
+  @if (slots().length < maxSlots) {
+    <button type="button" class="ghost" data-slot-add (click)="addSlot()" i18n="@@listSettings.add">เพิ่มช่วงเวลา</button>
+  }
+
+  <label class="setting-row">
+    <span class="setting-label" i18n="@@listSettings.size">จำนวนที่รับ (คน)</span>
+    <input appSelectOnFocus class="count" type="text" inputmode="numeric" autocomplete="off" data-list-size
+      [value]="size() || ''" (change)="setSize($any($event.target).value)" />
+  </label>
+</fieldset>
+
+<button type="button" data-list-save [disabled]="!loaded() || busy()" (click)="save()" i18n="@@listSettings.save">บันทึก</button>
+@if (invalid()) {
+  <p class="error" role="alert" i18n="@@listSettings.invalid">กรอกเวลาเริ่มและจบให้ครบ คอร์ท 1-20 และจำนวนที่รับ 4-60</p>
+}
+@if (saveFailed()) {
+  <p class="error" role="alert" i18n="@@group.gameSaveFailed">บันทึกไม่สำเร็จ ลองอีกครั้ง</p>
+}
+@if (saved()) {
+  <p class="saved" role="status" data-list-saved i18n="@@group.saved">บันทึกแล้ว</p>
+}

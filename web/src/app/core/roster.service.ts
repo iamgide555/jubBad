@@ -32,6 +32,20 @@ export interface ParseRosterResponse {
   unrecognizedLines: string[];
 }
 
+export interface ListSlot {
+  start: string;
+  end: string;
+  courts: number;
+}
+
+/** Weekdays are 0 (Sunday) to 6. */
+export interface ListSettings {
+  defaultVenue: string | null;
+  playDays: number[];
+  slots: ListSlot[];
+  size: number;
+}
+
 export interface ManagedPlayer {
   id: string;
   name: string;
@@ -186,6 +200,15 @@ export class RosterService {
 
   setCourtRate(groupCode: string, courtRateSatang: number | null) {
     return this.http.post<{ courtRateSatang: number | null }>(`${this.base}/groups/${groupCode}/court-rate`, { courtRateSatang });
+  }
+
+  /** Owner-only. What `/list` in LINE writes. */
+  getListSettings(groupCode: string) {
+    return this.http.get<ListSettings>(`${this.base}/groups/${groupCode}/list-settings`);
+  }
+
+  setListSettings(groupCode: string, settings: ListSettings) {
+    return this.http.post<ListSettings>(`${this.base}/groups/${groupCode}/list-settings`, settings);
   }
 
   /** Owner-only. Read live by open sessions too. */

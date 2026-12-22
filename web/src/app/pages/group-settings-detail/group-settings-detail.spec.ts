@@ -80,6 +80,7 @@ describe('GroupSettingsDetail', () => {
     const field = () => el().querySelector<HTMLInputElement>('[data-court-rate]')!;
     async function openCourt(courtRateSatang: number | null) {
       await open('court');
+      httpMock.expectOne(`${B}/groups/group1/list-settings`).flush({ defaultVenue: null, playDays: [], slots: [], size: 12 });
       httpMock.expectOne(url).flush({ courtRateSatang });
       await settle();
     }

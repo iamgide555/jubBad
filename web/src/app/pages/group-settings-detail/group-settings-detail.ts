@@ -30,9 +30,11 @@ export const LINE_POLL_MS = 5000;
  * group and returns to its settings row, so a host with several groups never
  * loses which one they are editing.
  */
+import { ListSettingsPanel } from './list-settings-panel/list-settings-panel';
+
 @Component({
   selector: 'app-group-settings-detail',
-  imports: [FormsModule, RouterLink, NgTemplateOutlet, ShareDashboardPanel, PlanLock, LineHostLinkPanel, PayAccountPanel, Clearable, SelectOnFocus],
+  imports: [ListSettingsPanel, FormsModule, RouterLink, NgTemplateOutlet, ShareDashboardPanel, PlanLock, LineHostLinkPanel, PayAccountPanel, Clearable, SelectOnFocus],
   templateUrl: './group-settings-detail.html',
   styleUrl: './group-settings-detail.css',
 })

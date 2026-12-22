@@ -23,6 +23,7 @@ const SELECT: Record<string, number> = {
   'shared/bill-settings/bill-settings.html': 12,
   'shared/shuttle-details-dialog/shuttle-details-dialog.html': 2,
   'pages/session-bill/session-bill.html': 1,
+  'pages/group-settings-detail/list-settings-panel/list-settings-panel.html': 2,
   'shared/slip-review/slip-review.html': 1,
 };
 

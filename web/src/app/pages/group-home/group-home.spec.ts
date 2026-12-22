@@ -660,11 +660,20 @@ describe('GroupHome', () => {
       '/g/group1/settings/manage',
     ]);
     expect(rows[8].textContent).toContain('ชื่อก๊วน / ดาวน์โหลดข้อมูล / ลบก๊วน');
-    const titles = ['จัดการผู้เล่น', 'ระดับผู้เล่นของก๊วน', 'แชร์หน้าสรุปก๊วน', 'LINE', 'บัญชีรับเงิน', 'ค่าคอร์ท', 'คะแนนต่อเกม', 'ตั้งค่าขั้นสูง', 'จัดการก๊วน'];
+    const titles = ['จัดการผู้เล่น', 'ระดับผู้เล่นของก๊วน', 'แชร์หน้าสรุปก๊วน', 'LINE', 'บัญชีรับเงิน', 'ลิสต์และค่าคอร์ท', 'คะแนนต่อเกม', 'ตั้งค่าขั้นสูง', 'จัดการก๊วน'];
     rows.forEach((r, i) => {
       const id = r.getAttribute('aria-labelledby')!;
       expect(document.getElementById(id)?.textContent?.trim()).toBe(titles[i]);
     });
+  });
+
+  it('names the list-and-court row for both', async () => {
+    await open();
+    trigger().click();
+    await harness.fixture.whenStable();
+    flushValues();
+    await settle();
+    expect(list().querySelector('[data-section="court"]')?.textContent).toContain('ลิสต์และค่าคอร์ท');
   });
 
   it('shows the court price on its row, and nothing when it is off', async () => {

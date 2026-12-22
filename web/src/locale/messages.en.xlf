@@ -8312,12 +8312,12 @@
         <target>Couldn't save. Try again.</target>
       </trans-unit>
       <trans-unit id="group.row.court" datatype="html">
-        <source>ค่าคอร์ท</source>
-        <target>Court fee</target>
+        <source>ลิสต์และค่าคอร์ท</source>
+        <target>List and court fee</target>
       </trans-unit>
       <trans-unit id="group.row.courtDesc" datatype="html">
-        <source>ราคาต่อคอร์ทต่อชั่วโมง ใช้คิดเงินให้อัตโนมัติ</source>
-        <target>Price per court per hour, used to work out the bill</target>
+        <source>ลิสต์ลงชื่อใน LINE และราคาคอร์ทต่อชั่วโมง</source>
+        <target>LINE sign-up list and court price per hour</target>
       </trans-unit>
       <trans-unit id="group.courtRate" datatype="html">
         <source>ค่าคอร์ทต่อชั่วโมง (บาท)</source>
@@ -8342,6 +8342,90 @@
       <trans-unit id="bill.courtCountDiffers" datatype="html">
         <source>รอบนี้เปิด <x id="INTERPOLATION" equiv-text="{{ differs.session }}"/> คอร์ท แต่ในลิสต์มี <x id="INTERPOLATION_1" equiv-text="{{ differs.list }}"/> คอร์ท เช็คชั่วโมงคอร์ทอีกครั้ง</source>
         <target>This session has <x id="INTERPOLATION" equiv-text="{{ differs.session }}"/> courts but the list says <x id="INTERPOLATION_1" equiv-text="{{ differs.list }}"/>. Check the court-hours.</target>
+      </trans-unit>
+      <trans-unit id="day.sun" datatype="html">
+        <source>อาทิตย์</source>
+        <target>Sunday</target>
+      </trans-unit>
+      <trans-unit id="day.mon" datatype="html">
+        <source>จันทร์</source>
+        <target>Monday</target>
+      </trans-unit>
+      <trans-unit id="day.tue" datatype="html">
+        <source>อังคาร</source>
+        <target>Tuesday</target>
+      </trans-unit>
+      <trans-unit id="day.wed" datatype="html">
+        <source>พุธ</source>
+        <target>Wednesday</target>
+      </trans-unit>
+      <trans-unit id="day.thu" datatype="html">
+        <source>พฤหัส</source>
+        <target>Thursday</target>
+      </trans-unit>
+      <trans-unit id="day.fri" datatype="html">
+        <source>ศุกร์</source>
+        <target>Friday</target>
+      </trans-unit>
+      <trans-unit id="day.sat" datatype="html">
+        <source>เสาร์</source>
+        <target>Saturday</target>
+      </trans-unit>
+      <trans-unit id="listSettings.title" datatype="html">
+        <source>ลิสต์ลงชื่อใน LINE</source>
+        <target>LINE sign-up list</target>
+      </trans-unit>
+      <trans-unit id="listSettings.hint" datatype="html">
+        <source>พิมพ์ /list ในกลุ่ม LINE เพื่อให้บอทสร้างลิสต์ พร้อมรายชื่อขาประจำ</source>
+        <target>Type /list in your LINE group and the bot writes the list, regular players included</target>
+      </trans-unit>
+      <trans-unit id="listSettings.venue" datatype="html">
+        <source>สนามประจำ</source>
+        <target>Usual venue</target>
+      </trans-unit>
+      <trans-unit id="listSettings.days" datatype="html">
+        <source>วันที่เล่นประจำ</source>
+        <target>Play days</target>
+      </trans-unit>
+      <trans-unit id="listSettings.slots" datatype="html">
+        <source>เวลาและจำนวนคอร์ท</source>
+        <target>Times and courts</target>
+      </trans-unit>
+      <trans-unit id="listSettings.start" datatype="html">
+        <source>เวลาเริ่ม</source>
+        <target>Start time</target>
+      </trans-unit>
+      <trans-unit id="listSettings.end" datatype="html">
+        <source>เวลาจบ</source>
+        <target>End time</target>
+      </trans-unit>
+      <trans-unit id="listSettings.courts" datatype="html">
+        <source>จำนวนคอร์ท</source>
+        <target>Number of courts</target>
+      </trans-unit>
+      <trans-unit id="listSettings.courtsUnit" datatype="html">
+        <source>คอร์ท</source>
+        <target>courts</target>
+      </trans-unit>
+      <trans-unit id="listSettings.remove" datatype="html">
+        <source>ลบ</source>
+        <target>Remove</target>
+      </trans-unit>
+      <trans-unit id="listSettings.add" datatype="html">
+        <source>เพิ่มช่วงเวลา</source>
+        <target>Add a time</target>
+      </trans-unit>
+      <trans-unit id="listSettings.size" datatype="html">
+        <source>จำนวนที่รับ (คน)</source>
+        <target>Places (players)</target>
+      </trans-unit>
+      <trans-unit id="listSettings.save" datatype="html">
+        <source>บันทึก</source>
+        <target>Save</target>
+      </trans-unit>
+      <trans-unit id="listSettings.invalid" datatype="html">
+        <source>กรอกเวลาเริ่มและจบให้ครบ คอร์ท 1-20 และจำนวนที่รับ 4-60</source>
+        <target>Fill in each start and end time, 1-20 courts, and 4-60 places</target>
       </trans-unit>
     </body>
   </file>

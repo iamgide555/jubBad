@@ -9707,10 +9707,10 @@
         <source>บันทึกไม่สำเร็จ ลองอีกครั้ง</source>
       </trans-unit>
       <trans-unit id="group.row.court" datatype="html">
-        <source>ค่าคอร์ท</source>
+        <source>ลิสต์และค่าคอร์ท</source>
       </trans-unit>
       <trans-unit id="group.row.courtDesc" datatype="html">
-        <source>ราคาต่อคอร์ทต่อชั่วโมง ใช้คิดเงินให้อัตโนมัติ</source>
+        <source>ลิสต์ลงชื่อใน LINE และราคาคอร์ทต่อชั่วโมง</source>
       </trans-unit>
       <trans-unit id="group.courtRate" datatype="html">
         <source>ค่าคอร์ทต่อชั่วโมง (บาท)</source>
@@ -9729,6 +9729,69 @@
       </trans-unit>
       <trans-unit id="bill.courtCountDiffers" datatype="html">
         <source>รอบนี้เปิด <x id="INTERPOLATION" equiv-text="{{ differs.session }}"/> คอร์ท แต่ในลิสต์มี <x id="INTERPOLATION_1" equiv-text="{{ differs.list }}"/> คอร์ท เช็คชั่วโมงคอร์ทอีกครั้ง</source>
+      </trans-unit>
+      <trans-unit id="day.sun" datatype="html">
+        <source>อาทิตย์</source>
+      </trans-unit>
+      <trans-unit id="day.mon" datatype="html">
+        <source>จันทร์</source>
+      </trans-unit>
+      <trans-unit id="day.tue" datatype="html">
+        <source>อังคาร</source>
+      </trans-unit>
+      <trans-unit id="day.wed" datatype="html">
+        <source>พุธ</source>
+      </trans-unit>
+      <trans-unit id="day.thu" datatype="html">
+        <source>พฤหัส</source>
+      </trans-unit>
+      <trans-unit id="day.fri" datatype="html">
+        <source>ศุกร์</source>
+      </trans-unit>
+      <trans-unit id="day.sat" datatype="html">
+        <source>เสาร์</source>
+      </trans-unit>
+      <trans-unit id="listSettings.title" datatype="html">
+        <source>ลิสต์ลงชื่อใน LINE</source>
+      </trans-unit>
+      <trans-unit id="listSettings.hint" datatype="html">
+        <source>พิมพ์ /list ในกลุ่ม LINE เพื่อให้บอทสร้างลิสต์ พร้อมรายชื่อขาประจำ</source>
+      </trans-unit>
+      <trans-unit id="listSettings.venue" datatype="html">
+        <source>สนามประจำ</source>
+      </trans-unit>
+      <trans-unit id="listSettings.days" datatype="html">
+        <source>วันที่เล่นประจำ</source>
+      </trans-unit>
+      <trans-unit id="listSettings.slots" datatype="html">
+        <source>เวลาและจำนวนคอร์ท</source>
+      </trans-unit>
+      <trans-unit id="listSettings.start" datatype="html">
+        <source>เวลาเริ่ม</source>
+      </trans-unit>
+      <trans-unit id="listSettings.end" datatype="html">
+        <source>เวลาจบ</source>
+      </trans-unit>
+      <trans-unit id="listSettings.courts" datatype="html">
+        <source>จำนวนคอร์ท</source>
+      </trans-unit>
+      <trans-unit id="listSettings.courtsUnit" datatype="html">
+        <source>คอร์ท</source>
+      </trans-unit>
+      <trans-unit id="listSettings.remove" datatype="html">
+        <source>ลบ</source>
+      </trans-unit>
+      <trans-unit id="listSettings.add" datatype="html">
+        <source>เพิ่มช่วงเวลา</source>
+      </trans-unit>
+      <trans-unit id="listSettings.size" datatype="html">
+        <source>จำนวนที่รับ (คน)</source>
+      </trans-unit>
+      <trans-unit id="listSettings.save" datatype="html">
+        <source>บันทึก</source>
+      </trans-unit>
+      <trans-unit id="listSettings.invalid" datatype="html">
+        <source>กรอกเวลาเริ่มและจบให้ครบ คอร์ท 1-20 และจำนวนที่รับ 4-60</source>
       </trans-unit>
     </body>
   </file>

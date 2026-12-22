@@ -6,7 +6,7 @@
 
 <fieldset class="list-fields" [disabled]="!loaded() || busy()">
   <span class="setting-label" i18n="@@listSettings.venue">สนามประจำ</span>
-  <app-venue-search [value]="venue()" (valueChange)="venue.set($event)" />
+  <app-venue-search [value]="venue()" [saved]="savedVenue()" (valueChange)="venue.set($event)" />
 
   <span class="setting-label" id="list-days" i18n="@@listSettings.days">วันที่เล่นประจำ</span>
   <div class="days" role="group" aria-labelledby="list-days">

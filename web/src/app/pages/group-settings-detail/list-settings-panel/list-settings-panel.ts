@@ -27,6 +27,7 @@ export class ListSettingsPanel implements OnInit {
   protected readonly loaded = signal(false);
   protected readonly loadFailed = signal(false);
   protected readonly venue = signal('');
+  protected readonly savedVenue = signal<string | null>(null);
   protected readonly playDays = signal<number[]>([]);
   protected readonly slots = signal<ListSlot[]>([]);
   protected readonly size = signal(12);
@@ -94,6 +95,7 @@ export class ListSettingsPanel implements OnInit {
   }
 
   private fill(settings: ListSettings): void {
+    this.savedVenue.set(settings.defaultVenue);
     this.venue.set(settings.defaultVenue ?? '');
     this.playDays.set(settings.playDays);
     this.slots.set(settings.slots);

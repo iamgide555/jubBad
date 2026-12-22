@@ -1,4 +1,4 @@
-import { Component, DestroyRef, effect, inject, model, signal, untracked } from '@angular/core';
+import { Component, DestroyRef, effect, inject, input, model, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { VenueService, type VenueOption } from '../../core/venue.service';
 import { Clearable } from '../clearable/clearable';
@@ -19,6 +19,8 @@ const DEBOUNCE_MS = 250;
 })
 export class VenueSearch {
   readonly value = model('');
+  /** A value the form loaded rather than the host typed: the list stays closed for it. */
+  readonly saved = input<string | null>(null);
 
   private readonly venues = inject(VenueService);
   readonly options = signal<VenueOption[]>([]);
@@ -41,7 +43,7 @@ export class VenueSearch {
 
   private schedule(text: string): void {
     this.cancel();
-    if (text.trim() === '' || text === this.chosen) {
+    if (text.trim() === '' || text === this.chosen || text === untracked(this.saved)) {
       this.options.set([]);
       return;
     }

@@ -49,6 +49,16 @@ describe('ListSettingsPanel', () => {
     expect(el().textContent).toContain('/list');
   });
 
+  it('does not open the venue suggestions for the venue it loaded, only for typing', async () => {
+    await open({ defaultVenue: 'KIP', playDays: [], slots: [], size: 12 });
+    const searches = () => http.match((r) => r.url.includes('/venues/')).length;
+    await new Promise((r) => setTimeout(r, 300));
+    expect(searches()).toBe(0);
+    type(one<HTMLInputElement>('app-venue-search input'), 'KIP 2');
+    await new Promise((r) => setTimeout(r, 300));
+    expect(searches()).toBe(1);
+  });
+
   it('saves every field together', async () => {
     await open();
     type(one<HTMLInputElement>('app-venue-search input'), 'KIP');

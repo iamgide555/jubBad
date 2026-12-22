@@ -17,6 +17,8 @@ import { ShareDashboardPanel } from '../../shared/share-dashboard-panel/share-da
 import { LineHostLinkPanel } from './line-host-link-panel';
 import { PayAccountPanel } from './pay-account-panel/pay-account-panel';
 import { Clearable } from '../../shared/clearable/clearable';
+import { formatShuttlePriceInput, parseShuttlePriceInput } from '../../core/shuttle-money';
+import { SelectOnFocus } from '../../shared/select-on-focus/select-on-focus';
 
 /** How often the page asks whether the LINE group has linked, while a code is waiting. */
 export const LINE_POLL_MS = 5000;
@@ -30,7 +32,7 @@ export const LINE_POLL_MS = 5000;
  */
 @Component({
   selector: 'app-group-settings-detail',
-  imports: [FormsModule, RouterLink, NgTemplateOutlet, ShareDashboardPanel, PlanLock, LineHostLinkPanel, PayAccountPanel, Clearable],
+  imports: [FormsModule, RouterLink, NgTemplateOutlet, ShareDashboardPanel, PlanLock, LineHostLinkPanel, PayAccountPanel, Clearable, SelectOnFocus],
   templateUrl: './group-settings-detail.html',
   styleUrl: './group-settings-detail.css',
 })
@@ -57,6 +59,16 @@ export class GroupSettingsDetail {
   readonly gameSaving = signal(false);
   readonly gameSaveFailed = signal(false);
   readonly gameSaved = signal(false);
+
+  // court price
+  protected readonly moneyText = formatShuttlePriceInput;
+  /** undefined while loading; null is "off". */
+  readonly courtRate = signal<number | null | undefined>(undefined);
+  readonly courtLoadFailed = signal(false);
+  readonly courtSaving = signal(false);
+  readonly courtSaveFailed = signal(false);
+  readonly courtBadAmount = signal(false);
+  readonly courtSaved = signal(false);
 
   // advanced
   readonly shuttleTools = signal<boolean | null>(null);
@@ -153,6 +165,7 @@ export class GroupSettingsDetail {
       this.status.set('ready');
       if (this.section === 'advanced') this.loadAdvanced();
       if (this.section === 'game') this.loadGame();
+      if (this.section === 'court') this.loadCourt();
       if (this.section === 'line') this.loadLine();
       if (this.section === 'manage') {
         this.roster.listGroups().subscribe({ next: (g) => this.ownGroups.set(g), error: () => undefined });
@@ -160,6 +173,44 @@ export class GroupSettingsDetail {
     } catch (err) {
       this.status.set(err instanceof HttpErrorResponse && err.status === 404 ? 'not-found' : 'error');
     }
+  }
+
+  loadCourt(): void {
+    this.courtLoadFailed.set(false);
+    this.roster.getCourtRate(this.groupCode).subscribe({
+      next: (c) => this.courtRate.set(c.courtRateSatang),
+      error: () => this.courtLoadFailed.set(true),
+    });
+  }
+
+  /** Saved on change. A refused or failed entry puts the saved price back in the box. */
+  setCourtRate(input: HTMLInputElement): void {
+    const saved = this.courtRate();
+    if (saved === undefined || this.courtSaving()) return;
+    this.courtSaveFailed.set(false);
+    this.courtSaved.set(false);
+    const parsed = parseShuttlePriceInput(input.value);
+    // Same limits as the server: blank turns it off, otherwise above 0 and at most 100,000 baht.
+    const bad = !parsed.ok || (parsed.value !== null && (parsed.value < 1 || parsed.value > 10_000_000));
+    this.courtBadAmount.set(bad);
+    if (!parsed.ok || bad) {
+      input.value = formatShuttlePriceInput(saved);
+      return;
+    }
+    if (parsed.value === saved) return;
+    this.courtSaving.set(true);
+    this.roster.setCourtRate(this.groupCode, parsed.value).subscribe({
+      next: (c) => {
+        this.courtRate.set(c.courtRateSatang);
+        this.courtSaved.set(true);
+        this.courtSaving.set(false);
+      },
+      error: () => {
+        input.value = formatShuttlePriceInput(saved);
+        this.courtSaveFailed.set(true);
+        this.courtSaving.set(false);
+      },
+    });
   }
 
   loadGame(): void {

@@ -90,7 +90,7 @@ describe('GroupHome', () => {
     return page;
   }
 
-  function flushValues(over: { players?: number; custom?: boolean; shared?: boolean; shuttle?: boolean; history?: boolean; lineLinked?: boolean; dmEnabled?: boolean | 'failed'; gamePoints?: number } = {}) {
+  function flushValues(over: { players?: number; custom?: boolean; shared?: boolean; shuttle?: boolean; history?: boolean; lineLinked?: boolean; dmEnabled?: boolean | 'failed'; gamePoints?: number; courtRate?: number | null } = {}) {
     httpMock.expectOne(`${B}/groups/group1/players`).flush(
       Array.from({ length: over.players ?? 0 }, (_, i) => ({ id: `p${i}`, name: `p${i}`, aliases: [] }))
     );
@@ -103,6 +103,7 @@ describe('GroupHome', () => {
       assignedCounts: {},
     });
     httpMock.expectOne(`${B}/groups/group1/share`).flush({ token: over.shared ? 'tok' : null });
+    httpMock.expectOne(`${B}/groups/group1/court-rate`).flush({ courtRateSatang: over.courtRate ?? null });
     httpMock.expectOne(`${B}/groups/group1/game-points`).flush({ gamePoints: over.gamePoints ?? 21 });
     httpMock.expectOne(`${B}/groups/group1/shuttle-tools`).flush({ enabled: over.shuttle ?? false });
     httpMock.expectOne(`${B}/groups/group1/cross-session-history`).flush({ enabled: over.history ?? false });
@@ -347,18 +348,19 @@ describe('GroupHome', () => {
       httpMock.expectOne(`${B}/groups/group1/levels`).flush('x', { status: 500, statusText: 'x' });
       httpMock.expectOne(`${B}/groups/group1/share`).flush('x', { status: 500, statusText: 'x' });
       httpMock.expectOne(`${B}/groups/group1/game-points`).flush('x', { status: 500, statusText: 'x' });
+      httpMock.expectOne(`${B}/groups/group1/court-rate`).flush('x', { status: 500, statusText: 'x' });
       httpMock.expectOne(`${B}/groups/group1/shuttle-tools`).flush({ enabled: false });
       httpMock.expectOne(`${B}/groups/group1/cross-session-history`).flush('x', { status: 500, statusText: 'x' });
       httpMock.expectOne(`${B}/groups/group1/line`).flush('x', { status: 500, statusText: 'x' });
       await settle();
       await tick();
-      for (const s of ['players', 'levels', 'share', 'line', 'payment', 'game', 'advanced', 'manage']) expectLink(s);
+      for (const s of ['players', 'levels', 'share', 'line', 'payment', 'court', 'game', 'advanced', 'manage']) expectLink(s);
     });
 
     for (const answer of ['host', 'club', 'fail', null] as const) {
       it(`${answer ?? 'unknown'} plan: every row is an ordinary link, even with nothing set up`, async () => {
         await openSettings(answer);
-        for (const s of ['players', 'levels', 'share', 'line', 'payment', 'game', 'advanced', 'manage']) expectLink(s);
+        for (const s of ['players', 'levels', 'share', 'line', 'payment', 'court', 'game', 'advanced', 'manage']) expectLink(s);
       });
     }
 
@@ -645,23 +647,43 @@ describe('GroupHome', () => {
     expect(trigger().getAttribute('aria-expanded')).toBe('true');
     expect(list().hidden).toBe(false);
     const rows = [...list().querySelectorAll<HTMLAnchorElement>('a[data-section]')];
-    expect(rows.map((r) => r.dataset['section'])).toEqual(['players', 'levels', 'share', 'line', 'payment', 'game', 'advanced', 'manage']);
+    expect(rows.map((r) => r.dataset['section'])).toEqual(['players', 'levels', 'share', 'line', 'payment', 'court', 'game', 'advanced', 'manage']);
     expect(rows.map((r) => r.getAttribute('href'))).toEqual([
       '/g/group1/players',
       '/g/group1/levels',
       '/g/group1/settings/share',
       '/g/group1/settings/line',
       '/g/group1/settings/payment',
+      '/g/group1/settings/court',
       '/g/group1/settings/game',
       '/g/group1/settings/advanced',
       '/g/group1/settings/manage',
     ]);
-    expect(rows[7].textContent).toContain('ชื่อก๊วน / ดาวน์โหลดข้อมูล / ลบก๊วน');
-    const titles = ['จัดการผู้เล่น', 'ระดับผู้เล่นของก๊วน', 'แชร์หน้าสรุปก๊วน', 'LINE', 'บัญชีรับเงิน', 'คะแนนต่อเกม', 'ตั้งค่าขั้นสูง', 'จัดการก๊วน'];
+    expect(rows[8].textContent).toContain('ชื่อก๊วน / ดาวน์โหลดข้อมูล / ลบก๊วน');
+    const titles = ['จัดการผู้เล่น', 'ระดับผู้เล่นของก๊วน', 'แชร์หน้าสรุปก๊วน', 'LINE', 'บัญชีรับเงิน', 'ค่าคอร์ท', 'คะแนนต่อเกม', 'ตั้งค่าขั้นสูง', 'จัดการก๊วน'];
     rows.forEach((r, i) => {
       const id = r.getAttribute('aria-labelledby')!;
       expect(document.getElementById(id)?.textContent?.trim()).toBe(titles[i]);
     });
+  });
+
+  it('shows the court price on its row, and nothing when it is off', async () => {
+    await open();
+    trigger().click();
+    await harness.fixture.whenStable();
+    flushValues({ courtRate: 24000 });
+    await settle();
+    expect(list().querySelector('[data-section="court"] .value')?.textContent?.trim()).toBe('240 ฿');
+  });
+
+  it('shows no court price value when none is set', async () => {
+    await open();
+    trigger().click();
+    await harness.fixture.whenStable();
+    flushValues();
+    await settle();
+    expect(list().querySelector('[data-section="court"]')).toBeTruthy();
+    expect(list().querySelector('[data-section="court"] .value')).toBeNull();
   });
 
   it('shows the game length on its row', async () => {
@@ -673,7 +695,7 @@ describe('GroupHome', () => {
     expect(list().querySelector('[data-section="game"] .value')?.textContent?.trim()).toBe('15');
   });
 
-  it('the settings wrapper holds two lists: seven routine rows, then management alone', async () => {
+  it('the settings wrapper holds two lists: eight routine rows, then management alone', async () => {
     await open();
     trigger().click();
     await harness.fixture.whenStable();
@@ -689,6 +711,7 @@ describe('GroupHome', () => {
       'share',
       'line',
       'payment',
+      'court',
       'game',
       'advanced',
     ]);
@@ -724,6 +747,7 @@ describe('GroupHome', () => {
     httpMock.expectOne(`${B}/groups/group1/levels`).flush('x', { status: 500, statusText: 'x' });
     httpMock.expectOne(`${B}/groups/group1/share`).flush('x', { status: 500, statusText: 'x' });
     httpMock.expectOne(`${B}/groups/group1/game-points`).flush('x', { status: 500, statusText: 'x' });
+      httpMock.expectOne(`${B}/groups/group1/court-rate`).flush('x', { status: 500, statusText: 'x' });
     httpMock.expectOne(`${B}/groups/group1/shuttle-tools`).flush({ enabled: false });
     httpMock.expectOne(`${B}/groups/group1/cross-session-history`).flush('x', { status: 500, statusText: 'x' });
     httpMock.expectOne(`${B}/groups/group1/line`).flush('x', { status: 500, statusText: 'x' });

@@ -134,6 +134,31 @@
           <h1 class="detail-title" i18n="@@group.row.payment">บัญชีรับเงิน</h1>
           <app-pay-account-panel [groupCode]="groupCode" />
         }
+        @case ('court') {
+          <h1 class="detail-title" i18n="@@group.row.court">ค่าคอร์ท</h1>
+          <p class="muted" i18n="@@group.courtHint">มีผลกับรอบที่สร้างหลังจากนี้ เว้นว่างไว้ถ้าไม่ใช้</p>
+          @if (courtLoadFailed()) {
+            <p class="error" role="alert" i18n="@@group.advancedLoadFailed">โหลดการตั้งค่าไม่สำเร็จ</p>
+          }
+          <div class="setting-row">
+            <label class="setting-label" for="court-rate" i18n="@@group.courtRate">ค่าคอร์ทต่อชั่วโมง (บาท)</label>
+            <span class="money-field">
+              <input #courtInput id="court-rate" appSelectOnFocus type="text" inputmode="decimal" autocomplete="off" placeholder="—" data-court-rate
+                [value]="moneyText(courtRate() ?? null)" [disabled]="courtRate() === undefined || courtSaving()"
+                (change)="setCourtRate(courtInput)" />
+              <span class="money-suffix">฿</span>
+            </span>
+          </div>
+          @if (courtBadAmount()) {
+            <p class="error" role="alert" i18n="@@bill.badAmount">ใส่จำนวนเงินเป็นตัวเลข ทศนิยมไม่เกิน 2 ตำแหน่ง</p>
+          }
+          @if (courtSaveFailed()) {
+            <p class="error" role="alert" i18n="@@group.gameSaveFailed">บันทึกไม่สำเร็จ ลองอีกครั้ง</p>
+          }
+          @if (courtSaved()) {
+            <p class="saved" role="status" i18n="@@group.saved">บันทึกแล้ว</p>
+          }
+        }
         @case ('game') {
           <h1 class="detail-title" i18n="@@group.row.game">คะแนนต่อเกม</h1>
           <p class="muted" i18n="@@group.gameHint">ใช้เติมคะแนนฝั่งชนะตอนจบแมตช์ มีผลทันที รวมถึงรอบที่เปิดอยู่</p>

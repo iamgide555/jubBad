@@ -179,6 +179,15 @@ export class RosterService {
     return this.http.delete<{ deleted: boolean }>(`${this.base}/groups/${groupCode}/rules/${ruleId}`);
   }
 
+  /** Owner-only. Satang per court per hour, null when off. Only sessions created afterwards use it. */
+  getCourtRate(groupCode: string) {
+    return this.http.get<{ courtRateSatang: number | null }>(`${this.base}/groups/${groupCode}/court-rate`);
+  }
+
+  setCourtRate(groupCode: string, courtRateSatang: number | null) {
+    return this.http.post<{ courtRateSatang: number | null }>(`${this.base}/groups/${groupCode}/court-rate`, { courtRateSatang });
+  }
+
   /** Owner-only. Read live by open sessions too. */
   getGamePoints(groupCode: string) {
     return this.http.get<{ gamePoints: number }>(`${this.base}/groups/${groupCode}/game-points`);

@@ -9706,6 +9706,18 @@
       <trans-unit id="group.gameSaveFailed" datatype="html">
         <source>บันทึกไม่สำเร็จ ลองอีกครั้ง</source>
       </trans-unit>
+      <trans-unit id="group.row.court" datatype="html">
+        <source>ค่าคอร์ท</source>
+      </trans-unit>
+      <trans-unit id="group.row.courtDesc" datatype="html">
+        <source>ราคาต่อคอร์ทต่อชั่วโมง ใช้คิดเงินให้อัตโนมัติ</source>
+      </trans-unit>
+      <trans-unit id="group.courtRate" datatype="html">
+        <source>ค่าคอร์ทต่อชั่วโมง (บาท)</source>
+      </trans-unit>
+      <trans-unit id="group.courtHint" datatype="html">
+        <source>มีผลกับรอบที่สร้างหลังจากนี้ เว้นว่างไว้ถ้าไม่ใช้</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

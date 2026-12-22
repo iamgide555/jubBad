@@ -188,6 +188,18 @@
             </a>
           </li>
           <li>
+            <a class="row" data-section="court" appPress [routerLink]="rowLink('court')" aria-labelledby="title-court" aria-describedby="desc-court val-court">
+              <span class="row-text">
+                <span class="row-title">
+                  <span id="title-court" i18n="@@group.row.court">ค่าคอร์ท</span>
+                  @if (courtValue(); as v) { <span class="value" id="val-court">{{ v }}</span> }
+                </span>
+                <span class="row-desc" id="desc-court" i18n="@@group.row.courtDesc">ราคาต่อคอร์ทต่อชั่วโมง ใช้คิดเงินให้อัตโนมัติ</span>
+              </span>
+              <app-icon class="row-chevron" name="chevron" [size]="18" />
+            </a>
+          </li>
+          <li>
             <a class="row" data-section="game" appPress [routerLink]="rowLink('game')" aria-labelledby="title-game" aria-describedby="desc-game val-game">
               <span class="row-text">
                 <span class="row-title">

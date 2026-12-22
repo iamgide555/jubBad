@@ -75,6 +75,61 @@ describe('GroupSettingsDetail', () => {
     });
   });
 
+  describe('court price', () => {
+    const url = `${B}/groups/group1/court-rate`;
+    const field = () => el().querySelector<HTMLInputElement>('[data-court-rate]')!;
+    async function openCourt(courtRateSatang: number | null) {
+      await open('court');
+      httpMock.expectOne(url).flush({ courtRateSatang });
+      await settle();
+    }
+    async function type(text: string) {
+      field().value = text;
+      field().dispatchEvent(new Event('change'));
+      await settle();
+    }
+
+    it('shows the saved price in baht', async () => {
+      await openCourt(24000);
+      expect(field().value).toBe('240');
+    });
+
+    it('saves a new price as satang', async () => {
+      await openCourt(24000);
+      await type('250.50');
+      const req = httpMock.expectOne({ url, method: 'POST' });
+      expect(req.request.body).toEqual({ courtRateSatang: 25050 });
+      req.flush({ courtRateSatang: 25050 });
+      await settle();
+      expect(field().value).toBe('250.50');
+      expect(el().textContent).toContain('บันทึกแล้ว');
+    });
+
+    it('turns it off when the field is cleared', async () => {
+      await openCourt(24000);
+      await type('');
+      const req = httpMock.expectOne({ url, method: 'POST' });
+      expect(req.request.body).toEqual({ courtRateSatang: null });
+      req.flush({ courtRateSatang: null });
+    });
+
+    it.each(['abc', '0', '-5', '100001'])('refuses %s without saving', async (text) => {
+      await openCourt(24000);
+      await type(text);
+      httpMock.expectNone({ url, method: 'POST' });
+      expect(el().querySelector('[role="alert"]')?.textContent).toContain('ใส่จำนวนเงินเป็นตัวเลข');
+    });
+
+    it('puts the saved price back when saving fails', async () => {
+      await openCourt(24000);
+      await type('300');
+      httpMock.expectOne({ url, method: 'POST' }).flush('x', { status: 500, statusText: 'x' });
+      await settle();
+      expect(field().value).toBe('240');
+      expect(el().querySelector('[role="alert"]')?.textContent).toContain('บันทึกไม่สำเร็จ');
+    });
+  });
+
   describe('game length', () => {
     const choice = (n: number) => el().querySelector<HTMLButtonElement>(`[data-game-points="${n}"]`)!;
     const url = `${B}/groups/group1/game-points`;

@@ -1,3 +1,4 @@
+import { formatShuttlePriceInput } from '../../core/shuttle-money';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef, Component, DestroyRef, ElementRef, LOCALE_ID, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -20,6 +21,7 @@ interface RowValues {
   levels?: { mode: 'standard' | 'custom'; count: number };
   shared?: boolean;
   gamePoints?: number;
+  courtRate?: number | null;
   line?: { linked: boolean };
   advanced?: { shuttleTools: boolean; crossSessionHistory: boolean };
 }
@@ -194,6 +196,11 @@ export class GroupHome {
     return this.paid() ? $localize`:@@group.value.lineLinked:เชื่อมแล้ว` : $localize`:@@group.value.linePaused:หยุดชั่วคราว`;
   }
 
+  courtValue(): string | null {
+    const rate = this.values().courtRate;
+    return rate == null ? null : `${formatShuttlePriceInput(rate)} ฿`;
+  }
+
   gameValue(): string | null {
     const points = this.values().gamePoints;
     return points === undefined ? null : String(points);
@@ -284,6 +291,7 @@ export class GroupHome {
     this.roster
       .getGroupLevels(code)
       .subscribe({ next: (l) => set({ levels: { mode: l.mode, count: l.levels.length } }), error: ignore });
+    this.roster.getCourtRate(code).subscribe({ next: (c) => set({ courtRate: c.courtRateSatang }), error: ignore });
     this.roster.getGamePoints(code).subscribe({ next: (g) => set({ gamePoints: g.gamePoints }), error: ignore });
     this.roster.getShare(code).subscribe({ next: (s) => set({ shared: s.token !== null }), error: ignore });
     // The row reads "connected" when either way is on: the LINE group, or DM capture for this group.

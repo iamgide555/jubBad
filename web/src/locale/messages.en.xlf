@@ -8311,6 +8311,22 @@
         <source>บันทึกไม่สำเร็จ ลองอีกครั้ง</source>
         <target>Couldn't save. Try again.</target>
       </trans-unit>
+      <trans-unit id="group.row.court" datatype="html">
+        <source>ค่าคอร์ท</source>
+        <target>Court fee</target>
+      </trans-unit>
+      <trans-unit id="group.row.courtDesc" datatype="html">
+        <source>ราคาต่อคอร์ทต่อชั่วโมง ใช้คิดเงินให้อัตโนมัติ</source>
+        <target>Price per court per hour, used to work out the bill</target>
+      </trans-unit>
+      <trans-unit id="group.courtRate" datatype="html">
+        <source>ค่าคอร์ทต่อชั่วโมง (บาท)</source>
+        <target>Court price per hour (baht)</target>
+      </trans-unit>
+      <trans-unit id="group.courtHint" datatype="html">
+        <source>มีผลกับรอบที่สร้างหลังจากนี้ เว้นว่างไว้ถ้าไม่ใช้</source>
+        <target>Applies to sessions created from now on. Leave blank to turn off.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

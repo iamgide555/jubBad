@@ -870,9 +870,10 @@ queued lineup; the preview is wide-screen only.
 
 The venue field on roster entry is a search box over one **shared list of
 venues across every host** (`Venue`, `GET /venues/search`, logged-in hosts
-only). It carries no price, hours or court-fee data: hosts add courts
-mid-session, so a per-court-hour rate was dropped as too hard to define. The
-host still types the court fee by hand in bill settings.
+only). It carries no price, hours or court-fee data. A per-court-hour rate was
+dropped here in October 2026 as too hard to define (hosts add courts
+mid-session); it came back on 2026-12-22 as one rate per **group** with the
+hours editable on the bill (see Bill (C3), "Court fee from a rate").
 
 **Only an exact match links; a similar name is only ever a suggestion.** Same
 reasoning as fuzzy player matching: a missed suggestion just makes a duplicate
@@ -921,6 +922,28 @@ remaining billed players, so the actual cost stays covered; the price-based
 models (per game, buffet) never derived their per-person rate from a total
 in the first place, so removing or adding someone changes who pays, not how
 much each remaining person owes.
+
+**Court fee from a rate (2026-12-22).** A group may save a price per court per
+hour (`Group.courtRateSatang`, every plan). It is copied to the session when the
+session is created, so changing it never moves an older bill. On a bill not yet
+saved, the fee is rate × court-hours, and the hours are read from the session's
+own LINE list (`engines/court-fee.ts`), so the host types nothing extra: a week
+with 2 courts is right because that week's list says so. Without this, the bill
+copied last week's court total and the host had to recompute it.
+
+- **Doubtful times give a blank fee, never a guess or last week's total**: no
+  time line, a slot over 12 hours (12-hour writing such as 11.00-1.00), two time
+  ranges on one line (the parser reads only the first), or a slot with no court
+  count anywhere. The usual "no court fee" warning shows.
+- A line with no court count that overlaps lines that have one is a summary and
+  is not counted twice.
+- The bill config keeps the rate and court-minutes it used; the server does the
+  multiplication. The hours can be edited (a court added mid-session). A total
+  typed by hand drops the calculation; clearing that box brings it back.
+- A session without a rate, including every older one, behaves as before. So does
+  `computeBill`, which still reads only `courtFeeSatang`.
+- If the session runs a different number of courts from its list, the bill asks
+  the host to check the hours rather than guessing.
 
 **ตามลูกแบด has a switch (advanced sessions only).** "แชร์ตามต้นทุน" (the
 default) splits the recorded shuttle cost over the games and players that used

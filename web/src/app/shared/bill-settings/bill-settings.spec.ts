@@ -39,6 +39,16 @@ describe('BillSettings court sum', () => {
     expect(input(el, '[data-court-hours]').value).toBe('4');
   });
 
+  it('puts the unit and hint beside the box, never inside it, and names the box', () => {
+    const el = render();
+    const row = el.querySelector('[data-court-sum]')!;
+    // The suffix slot fits one character: a word there lies on top of the number.
+    expect(row.querySelector('.money-field')!.textContent!.trim()).toBe('');
+    expect(row.querySelector('.setting-label')!.textContent).toContain('ชั่วโมงคอร์ท');
+    expect(row.querySelector('.setting-label')!.textContent).toContain('รวมทุกคอร์ท');
+    expect(input(el, '[data-court-hours]').getAttribute('aria-label')).toBe('ชั่วโมงคอร์ท');
+  });
+
   it('shows half hours, and an empty box when the hours are unknown', () => {
     expect(input(render({ courtMinutes: 90 }), '[data-court-hours]').value).toBe('1.5');
     expect(input(render({ courtMinutes: null }), '[data-court-hours]').value).toBe('');

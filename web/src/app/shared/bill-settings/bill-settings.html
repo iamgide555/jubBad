@@ -6,14 +6,16 @@
     <div class="setting-row" data-court-sum>
       <span class="setting-label">
         <ng-container i18n="@@bill.courtFee.rate">ค่าคอร์ท</ng-container> {{ moneyText(sum.rate) }}฿ ×
+        <ng-container i18n="@@bill.courtHours">ชั่วโมงคอร์ท</ng-container>
+        <br />
+        <small class="muted" i18n="@@bill.courtHoursHint">รวมทุกคอร์ท เช่น 2 คอร์ท 2 ชั่วโมง = 4</small>
       </span>
       <label class="money-field">
         <input appSelectOnFocus type="text" inputmode="decimal" autocomplete="off" placeholder="—" data-court-hours
+          i18n-aria-label="@@bill.courtHours" aria-label="ชั่วโมงคอร์ท"
           [value]="sum.hours" (change)="onCourtHours($any($event.target).value)" />
-        <span class="money-suffix" i18n="@@bill.courtHours">ชั่วโมงคอร์ท</span>
       </label>
     </div>
-    <p class="muted" i18n="@@bill.courtHoursHint">รวมทุกคอร์ท เช่น 2 คอร์ท 2 ชั่วโมง = 4</p>
   }
   <div class="setting-row">
     <span class="setting-label" i18n="@@bill.courtFee">ค่าคอร์ททั้งหมด (บาท)</span>

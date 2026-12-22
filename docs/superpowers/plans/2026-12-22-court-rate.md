@@ -57,7 +57,7 @@ export function courtFeeSatang(rateSatang: number, courtMinutes: number): number
 ```
 `minutes` is summed court-minutes. `listCourtCount` is the largest court count the list itself states, else null.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 import { test } from 'node:test';
@@ -97,14 +97,14 @@ test('doubtful times are unknown', () => {
 test('a fee with odd minutes rounds to a whole satang', () => assert.equal(courtFeeSatang(10001, 90), 15002));
 ```
 
-- [ ] **Step 2: Run, expect FAIL (module not found)** — `node --experimental-strip-types --test engines/court-fee.test.ts`
-- [ ] **Step 3: Implement both functions** on top of `parseLineRosterMessage(text).header.timeSlots`. Rules:
+- [x] **Step 2: Run, expect FAIL (module not found)** — `node --experimental-strip-types --test engines/court-fee.test.ts`
+- [x] **Step 3: Implement both functions** on top of `parseLineRosterMessage(text).header.timeSlots`. Rules:
   - Courts for a slot: `courtCount`, else `courtNumbers.length`, else `sessionCourtCount`.
   - A slot that states no courts and overlaps one that does is a summary line: skip it.
   - Length is `(end - start + 1440) % 1440`. Return `minutes: null` if any used slot has unknown courts, length 0 or over 720, an hour over 24 or a minute over 59, or if the source line of any slot holds more than one time range.
   - `courtFeeSatang` is `Math.round(rateSatang * courtMinutes / 60)`.
-- [ ] **Step 4: Run again, expect PASS.** Then `npm run test:engines`, expect all PASS.
-- [ ] **Step 5: Commit** — `feat: read court hours from a LINE list`
+- [x] **Step 4: Run again, expect PASS.** Then `npm run test:engines`, expect all PASS.
+- [x] **Step 5: Commit** — `feat: read court hours from a LINE list`
 
 ---
 
@@ -114,19 +114,19 @@ test('a fee with odd minutes rounds to a whole satang', () => assert.equal(court
 
 **Interfaces — Produces:** `GET` and `POST /groups/:code/court-rate`, both returning `{ courtRateSatang: number | null }`; nullable columns `Group.courtRateSatang`, `Session.courtRateSatang`.
 
-- [ ] **Step 1: Add both `Int?` columns with a doc comment** ("Court price per court per hour in satang; null means off." and, on Session, "Copied from the group at creation."). Create the migration with `npx prisma migrate dev --name group_court_rate`. Open the SQL: it must only add the two columns, and its folder must sort after `20261216075741_group_game_points`.
-- [ ] **Step 2: Write the failing tests**
+- [x] **Step 1: Add both `Int?` columns with a doc comment** ("Court price per court per hour in satang; null means off." and, on Session, "Copied from the group at creation."). Create the migration with `npx prisma migrate dev --name group_court_rate`. Open the SQL: it must only add the two columns, and its folder must sort after `20261216075741_group_game_points`.
+- [x] **Step 2: Write the failing tests**
   - `groups.controller.spec.ts`, beside the game-points tests:
     - reads `{ courtRateSatang: null }`; POST `24000` answers 201 with it; GET returns it; the export has `group.courtRateSatang === 24000`; POST `null` clears it.
     - `undefined`, `0`, `-1`, `1.5`, `'240'` and `10000001` are each a 400.
   - `sessions.controller.spec.ts`: with a group at 24000, `POST /sessions` stores `courtRateSatang: 24000`; after the group changes to 30000 the first session still has 24000 and a new one has 30000.
-- [ ] **Step 3: Run, expect FAIL** — from `server/`: `npx vitest run src/groups/groups.controller.spec.ts src/sessions/sessions.controller.spec.ts`
-- [ ] **Step 4: Implement**
+- [x] **Step 3: Run, expect FAIL** — from `server/`: `npx vitest run src/groups/groups.controller.spec.ts src/sessions/sessions.controller.spec.ts`
+- [x] **Step 4: Implement**
   - `SetCourtRateDto.courtRateSatang: number | null`: null, or an integer from 1 to 10_000_000. A missing field is a 400.
   - `GroupsService.getCourtRate(code)` and `setCourtRate(code, courtRateSatang)`, following `getGamePoints` and `setGamePoints` (404 for an unknown group).
   - `createSession` copies `group.courtRateSatang`, on every plan.
   - Export the group's rate, and each session's.
-- [ ] **Step 5: Run again, expect PASS. Commit** — `feat: group court rate, copied to each new session`
+- [x] **Step 5: Run again, expect PASS. Commit** — `feat: group court rate, copied to each new session`
 
 ---
 
@@ -147,7 +147,7 @@ The pair has three states:
 | set | null | Hours unknown; the fee is null |
 | null | null | The total was typed by hand, or there is no rate |
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `bill-config.spec.ts`: a stored config without the fields reads both as null; `-1`, `1.5` and `'x'` read as null; valid values round-trip.
   - `bill.controller.spec.ts`, new `describe('court rate')`. Rate 24000 and `rawImportText` set directly on the session:
     1. `2 คอร์ท`, 2 h, previous session saved at 144000: fee `96000`, rate `24000`, minutes `240`, and the previous session's other values (such as `hostFeeSatang`) still copied.
@@ -159,13 +159,13 @@ The pair has three states:
     7. Rate set, minutes null, fee `50000` sent: fee saved as null.
     8. Changing the session's `rawImportText` after a save does not move the fee.
     9. `session` in the response carries `courtRateSatang`, `courtCount` and `listCourtCount`.
-- [ ] **Step 2: Run, expect FAIL** — `npx vitest run src/sessions/bill-config.spec.ts src/sessions/bill.controller.spec.ts`
-- [ ] **Step 3: Implement**
+- [x] **Step 2: Run, expect FAIL** — `npx vitest run src/sessions/bill-config.spec.ts src/sessions/bill.controller.spec.ts`
+- [x] **Step 3: Implement**
   - `loadBillSnapshot`, only where no config is saved, after the free-plan strip. With a session rate, set rate, minutes and fee from Task 1. Without one, set both fields to null and keep the copied fee.
   - `SetBillConfigDto`: both optional; null or an integer; rate 1 to 10_000_000, minutes 1 to 100_000.
   - `setBillConfigExclusively`: resolve the pair by the table and test 6, then derive the fee, before the config is written.
-- [ ] **Step 4: Run again, expect PASS.** Also run `npx vitest run src/sessions/checkout.controller.spec.ts src/sessions/payment-card.spec.ts src/sessions/slips`, expect PASS, since checkout and payment read the same bill.
-- [ ] **Step 5: Commit** — `feat: start the court fee from the session rate and list hours`
+- [x] **Step 4: Run again, expect PASS.** Also run `npx vitest run src/sessions/checkout.controller.spec.ts src/sessions/payment-card.spec.ts src/sessions/slips`, expect PASS, since checkout and payment read the same bill.
+- [x] **Step 5: Commit** — `feat: start the court fee from the session rate and list hours`
 
 ---
 
@@ -184,12 +184,12 @@ The pair has three states:
 | `group.courtRate` | ค่าคอร์ทต่อชั่วโมง (บาท) | Court price per hour (baht) |
 | `group.courtHint` | มีผลกับรอบที่สร้างหลังจากนี้ เว้นว่างไว้ถ้าไม่ใช้ | Applies to sessions created from now on. Leave blank to turn off. |
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - Group home: the row is always a link (never plan-locked), sits between `payment` and `game`, shows `240 ฿` for 24000 and no value for null. Add the new request to `flushValues` and the new row to every list of rows in the spec.
   - Settings detail: loads `24000` as `240`; changing to `250.50` posts `25050`; clearing posts `null`; `abc` and `0` post nothing and show the `bill.badAmount` message; a failed save shows `group.gameSaveFailed` and puts the saved value back.
-- [ ] **Step 2: Run, expect FAIL** — from `web/`: `npm test`
-- [ ] **Step 3: Implement** like the `game` section, using the `money-field` markup from `bill-settings.html`, `appSelectOnFocus`, and `parseShuttlePriceInput` / `formatShuttlePriceInput`. Save on `change`.
-- [ ] **Step 4: Run again, expect PASS. Commit** — `feat: court price per hour in group settings`
+- [x] **Step 2: Run, expect FAIL** — from `web/`: `npm test`
+- [x] **Step 3: Implement** like the `game` section, using the `money-field` markup from `bill-settings.html`, `appSelectOnFocus`, and `parseShuttlePriceInput` / `formatShuttlePriceInput`. Save on `change`.
+- [x] **Step 4: Run again, expect PASS. Commit** — `feat: court price per hour in group settings`
 
 ---
 
@@ -211,7 +211,7 @@ The pair has three states:
 | `bill.courtHoursHint` | รวมทุกคอร์ท เช่น 2 คอร์ท 2 ชั่วโมง = 4 | All courts added up, e.g. 2 courts for 2 hours = 4 |
 | `bill.courtCountDiffers` | รอบนี้เปิด … คอร์ท แต่ในลิสต์มี … คอร์ท เช็คชั่วโมงคอร์ทอีกครั้ง | This session has … courts but the list says …. Check the court-hours. |
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `bill-settings.spec.ts`:
     - rate 24000 and minutes 240: the line shows with `240` and `4`; minutes 90 shows `1.5`; minutes null shows an empty box.
     - config rate null, or the `checkout` variant: no line.
@@ -220,10 +220,10 @@ The pair has three states:
     - total cleared with a session rate of 24000 emits `{ courtFeeSatang: null, courtRateSatang: 24000, courtMinutes: null }`; with no session rate it emits all three as null.
     - the court-count hint shows only with the line, when both counts are known and differ.
   - `session-bill.spec.ts`: changing the hours posts the whole config with `courtMinutes: 360`, and the total then shows the server's answer.
-- [ ] **Step 2: Run, expect FAIL** — `npm test`
-- [ ] **Step 3: Implement.** Hours to minutes is `Math.round(hours * 60)`, with at most 2 decimals accepted. The server owns the fee: the page never multiplies.
-- [ ] **Step 4: Bring the hours back after a cleared total.** In `setBillConfigExclusively`: when the saved rate is null, the request sends the session's own rate, null minutes and a null fee, fill the minutes from the session's list. Test in `bill.controller.spec.ts`: fee 100000 saved by hand, then that request, gives fee `96000` and minutes `240`. A host who clears only the hours (saved rate not null) keeps blank hours; test that too.
-- [ ] **Step 5: Run both suites again, expect PASS. Commit** — `feat: show and edit court hours on the bill`
+- [x] **Step 2: Run, expect FAIL** — `npm test`
+- [x] **Step 3: Implement.** Hours to minutes is `Math.round(hours * 60)`, with at most 2 decimals accepted. The server owns the fee: the page never multiplies.
+- [x] **Step 4: Bring the hours back after a cleared total.** In `setBillConfigExclusively`: when the saved rate is null, the request sends the session's own rate, null minutes and a null fee, fill the minutes from the session's list. Test in `bill.controller.spec.ts`: fee 100000 saved by hand, then that request, gives fee `96000` and minutes `240`. A host who clears only the hours (saved rate not null) keeps blank hours; test that too.
+- [x] **Step 5: Run both suites again, expect PASS. Commit** — `feat: show and edit court hours on the bill`
 
 ---
 
@@ -231,7 +231,7 @@ The pair has three states:
 
 **Files:** Modify `docs/overview.md`; the spec's status line; this plan's checkboxes
 
-- [ ] **Step 1: `docs/overview.md`.** In "Bill (C3)", add why hours come from the session's own list, why a missing time leaves the fee blank, why the rate is copied at creation, and the hand-typed total rule. In "Venues", note that the per-court-hour rate dropped in October came back as a group rate with editable hours.
-- [ ] **Step 2: Full check.** Root `npm test`; `npm run lint` and `npm run build` in `server/`; `npm run build` in `web/`. All pass.
-- [ ] **Step 3: Try it in a browser at phone width**, on a scratch database and separate ports, never the owner's dev servers. Set 240, start a session from a 2-court 2-hour list, and see 960. Change hours to 6 and see 1440. Type 1000, clear it, and see 960 again. Check the English build too.
-- [ ] **Step 4: Commit** — `docs: court fee from a rate per hour`. Set the spec's status to "stage 1 built, stage 2 not built". Do not archive it: stage 2 is open.
+- [x] **Step 1: `docs/overview.md`.** In "Bill (C3)", add why hours come from the session's own list, why a missing time leaves the fee blank, why the rate is copied at creation, and the hand-typed total rule. In "Venues", note that the per-court-hour rate dropped in October came back as a group rate with editable hours.
+- [x] **Step 2: Full check.** Root `npm test`; `npm run lint` and `npm run build` in `server/`; `npm run build` in `web/`. All pass.
+- [x] **Step 3: Try it in a browser at phone width**, on a scratch database and separate ports, never the owner's dev servers. Set 240, start a session from a 2-court 2-hour list, and see 960. Change hours to 6 and see 1440. Type 1000, clear it, and see 960 again. Check the English build too.
+- [x] **Step 4: Commit** — `docs: court fee from a rate per hour`. Set the spec's status to "stage 1 built, stage 2 not built". Do not archive it: stage 2 is open.

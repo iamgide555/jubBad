@@ -5,6 +5,7 @@ import { vi } from 'vitest';
 import request from 'supertest';
 import { PrismaModule } from '../prisma/prisma.module.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { addDays, bangkokToday } from '../../../engines/list-post.ts';
 import { MAX_ATTEMPTS } from '../auth/login-throttle.js';
 import { LineClient, type MemberProfile } from './line-client.js';
 import { LineGroupCommands } from './line-group-commands.js';
@@ -956,6 +957,106 @@ describe('POST /line/webhook', () => {
         { type: 'message', timestamp: ts++, replyToken: 'rt-dm', source: { type: 'user', userId: 'Ustranger' }, message: { type: 'text', id: randomUUID(), text: '/bill' } },
       ]).expect(200);
       expect(handler).not.toHaveBeenCalled();
+    });
+  });
+  describe('/list', () => {
+    const WHEN = addDays(bangkokToday(new Date()), 10);
+    const typed = `${Number(WHEN.slice(8))}/${Number(WHEN.slice(5, 7))}`;
+    let at = Date.now();
+    const later = () => (at += 120_000);
+
+    async function listGroup(ownerId = hostId) {
+      const g = await linkedGroup(ownerId);
+      await prisma.group.update({ where: { code: g.code }, data: { playDays: '[0,1,2,3,4,5,6]', lineDmEnabled: true } });
+      return g;
+    }
+    const tap = (groupId: string, data: string, when: number, params?: { date: string }) => ({
+      type: 'postback', timestamp: when, replyToken: `rt-${randomUUID()}`,
+      source: { type: 'group', groupId, userId: 'U1' }, postback: { data, ...(params ? { params } : {}) },
+    });
+    const replies = () => fakeClient.replyMessages.mock.calls.map((c) => c[1] as { type: string; text?: string }[]);
+    const starters = (groupId: string) => prisma.lineStarterList.findMany({ where: { groupId } });
+
+    it('answers /list and /ลิสต์, and captures nothing', async () => {
+      const g = await listGroup();
+      for (const command of ['/list', '/ลิสต์', ' /LIST ']) {
+        fakeClient.replyMessages.mockClear();
+        await post([textEvent(g.lineGroupId, command, { at: later() })]).expect(200);
+        expect(replies(), command).toHaveLength(1);
+        expect(replies()[0][0].type).toBe('template');
+      }
+      expect(await prisma.lineRosterMessage.count({ where: { groupId: g.code } })).toBe(0);
+    });
+
+    it('is silent for other words, an unlinked group and a free plan', async () => {
+      const g = await listGroup();
+      const free = await listGroup(freeId);
+      await post([
+        textEvent(g.lineGroupId, '/list please', { at: later() }),
+        textEvent(lineId(), '/list', { at: later() }),
+        textEvent(free.lineGroupId, '/list', { at: later() }),
+      ]).expect(200);
+      expect(replies()).toEqual([]);
+    });
+
+    it('asks at most once a minute', async () => {
+      const g = await listGroup();
+      const start = later();
+      await post([textEvent(g.lineGroupId, '/list', { at: start })]);
+      await post([textEvent(g.lineGroupId, '/list', { at: start + 59_000 })]);
+      expect(replies()).toHaveLength(1);
+      await post([textEvent(g.lineGroupId, '/list', { at: start + 61_000 })]);
+      expect(replies()).toHaveLength(2);
+    });
+
+    it('writes the list once a minute per date, and lets a remake through', async () => {
+      const g = await listGroup();
+      const start = later();
+      await post([tap(g.lineGroupId, `ls:y:${WHEN}`, start)]);
+      await post([tap(g.lineGroupId, `ls:y:${WHEN}`, start + 1000)]);
+      await post([textEvent(g.lineGroupId, `/list ${typed}`, { at: start + 2000 })]);
+      expect(replies()).toHaveLength(1);
+      expect(replies()[0][0].type).toBe('text');
+      await post([tap(g.lineGroupId, `ls:n:${WHEN}`, start + 3000)]);
+      expect(replies()).toHaveLength(2);
+    });
+
+    it('takes the picked date, and only ever the group the tap came from', async () => {
+      const g = await listGroup();
+      const other = await listGroup();
+      await post([tap(g.lineGroupId, `ls:p:${other.code}`, later(), { date: WHEN })]);
+      expect((await starters(g.code)).map((r) => r.date)).toEqual([WHEN]);
+      expect(await starters(other.code)).toEqual([]);
+    });
+
+    it('answers a linked host in their own chat, keeping the roster buttons working', async () => {
+      const lineUserId = `U${randomUUID().replace(/-/g, '')}`;
+      const owner = await prisma.user.create({
+        data: { email: `wh-list-${randomUUID()}@example.test`, passwordHash: 'x', role: 'host', plan: 'host', lineUserId, lineLinkedAt: new Date() },
+      });
+      const g = await listGroup(owner.id);
+      const dm = (from: string, message: string) => ({
+        type: 'message', timestamp: later(), replyToken: `rt-${randomUUID()}`,
+        source: { type: 'user', userId: from }, message: { type: 'text', id: randomUUID(), text: message },
+      });
+      const choose = (data: string) => ({ ...tap('', data, later()), source: { type: 'user', userId: lineUserId } });
+
+      await post([dm(lineUserId, '/list')]);
+      expect(replies()[0][0].type).toBe('template');
+      await post([choose(`ls:y:${WHEN}:${g.code}`)]);
+      expect(replies()[1][0].type).toBe('text');
+      expect(await prisma.lineRosterMessage.count({ where: { groupId: g.code } })).toBe(0);
+
+      fakeClient.replyMessages.mockClear();
+      fakeClient.reply.mockClear();
+      await post([dm('Uguest-list', '/list')]);
+      expect(await starters(g.code)).toHaveLength(1);
+      expect([...fakeClient.reply.mock.calls, ...fakeClient.replyMessages.mock.calls]).toHaveLength(1);
+      expect(JSON.stringify(fakeClient.replyMessages.mock.calls)).not.toContain('ลิสต์');
+
+      fakeClient.reply.mockClear();
+      await post([choose('pr:gone:nowhere')]);
+      expect(fakeClient.reply.mock.calls[0][1]).toContain('เลือกก๊วนไม่สำเร็จ');
     });
   });
 });

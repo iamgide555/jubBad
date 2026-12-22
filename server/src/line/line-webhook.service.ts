@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { parseDateArg } from '../../../engines/list-post.ts';
 import { LoginThrottle } from '../auth/login-throttle.js';
 import { PasswordResetService } from '../auth/password-reset.service.js';
 import { GuestMenuService } from './guest-menu.service.js';
@@ -9,6 +10,7 @@ import { LineGroupCommands } from './line-group-commands.js';
 import { LineHostRosterService, type HostReply } from './line-host-roster.service.js';
 import { LineHostService } from './line-host.service.js';
 import { LineLinkService } from './line-link.service.js';
+import { LineListService, parseListData } from './line-list.service.js';
 import { LineRosterService } from './line-roster.service.js';
 import { liffSignupUrl } from './signup-links.js';
 
@@ -19,18 +21,22 @@ export interface LineEvent {
   source?: { type?: string; groupId?: string; userId?: string };
   message?: { id?: string; type?: string; text?: string };
   unsend?: { messageId?: string };
-  postback?: { data?: string };
+  postback?: { data?: string; params?: { date?: string } };
 }
 
 const LINK_COMMAND = /^\/link\s+([A-Za-z0-9]{6})$/i;
 /** The whole message, nothing else: ordinary chat never sets it off. */
 const BILL_COMMAND = /^\/(bill|บิล)$/i;
+/** `/list`, optionally with a date; other words after it are chat. */
+const LIST_COMMAND = /^\/(?:list|ลิสต์)(?:\s+([\d/]+))?$/i;
 /** In a one-to-one chat: ask for the sign-up button. Whole message only, with or without the slash. */
 const SIGNUP_COMMAND = /^\/?(signup|สมัคร)$/i;
 /** In a one-to-one chat: a linked host asks for a link to set a new password. */
 const RESET_COMMAND = /^\/?(reset|ลืมรหัสผ่าน|รีเซ็ตรหัสผ่าน)$/i;
 /** One answer per LINE group per minute, so a repeated /bill cannot make the bot spam the group. */
 const BILL_COOLDOWN_MS = 60_000;
+/** The same for `/list`: one question, and one answer per date, per group per minute. */
+const LIST_COOLDOWN_MS = 60_000;
 
 /** Spoken into a Thai LINE group, so Thai only. States exactly what the bot keeps. */
 const linkedText = (name: string | null) =>
@@ -65,6 +71,7 @@ export class LineWebhookService {
   /** In memory like the login throttle: a counter that resets on deploy is the right trade. */
   private readonly throttle = new LoginThrottle();
   private readonly billRepliedAt = new Map<string, number>();
+  private readonly listRepliedAt = new Map<string, number>();
 
   constructor(
     private readonly link: LineLinkService,
@@ -76,6 +83,7 @@ export class LineWebhookService {
     private readonly commands: LineGroupCommands,
     private readonly guestMenu: GuestMenuService,
     private readonly passwordResets: PasswordResetService,
+    private readonly lists: LineListService,
   ) {}
 
   async handleEvent(event: LineEvent): Promise<void> {
@@ -105,6 +113,11 @@ export class LineWebhookService {
           await this.onBill(groupId, event.replyToken, postedAt);
           return;
         }
+        const list = LIST_COMMAND.exec(event.message.text.trim());
+        if (list) {
+          await this.onList(groupId, list[1] ?? null, event.replyToken, postedAt);
+          return;
+        }
         await this.roster.capture({
           lineGroupId: groupId, lineMessageId: event.message.id, text: event.message.text, senderUserId, postedAt,
         });
@@ -117,6 +130,9 @@ export class LineWebhookService {
         });
         return;
       }
+      case 'postback':
+        await this.onListTap(groupId, event, postedAt);
+        return;
       case 'unsend':
         if (event.unsend?.messageId) await this.roster.unsend(event.unsend.messageId);
         return;
@@ -136,6 +152,42 @@ export class LineWebhookService {
     const messages = await this.commands.bill(groupId, now);
     if (messages === null || messages.length === 0) return;
     this.billRepliedAt.set(groupId, now.getTime());
+    await this.client.replyMessages(replyToken, messages);
+  }
+
+  private async onList(lineGroupId: string, arg: string | null, replyToken: string | undefined, now: Date): Promise<void> {
+    const date = arg === null ? null : parseDateArg(arg, now);
+    await this.replyList(lineGroupId, date === null ? 'ask' : `y:${date}`, replyToken, now, (groupCode) =>
+      this.lists.ask(groupCode, arg, now, false),
+    );
+  }
+
+  /** The group comes from the event's LINE group only; a group code in the button data is ignored. */
+  private async onListTap(lineGroupId: string, event: LineEvent, now: Date): Promise<void> {
+    if (typeof event.postback?.data !== 'string') return;
+    const action = parseListData(event.postback.data, event.postback.params?.date);
+    if (!action || action.kind === 'group') return;
+    const key = action.kind === 'remake' ? 'n' : action.kind === 'confirm' ? 'nc' : 'y';
+    await this.replyList(lineGroupId, `${key}:${action.date}`, event.replyToken, now, (groupCode) =>
+      this.lists.act(groupCode, action, now, false),
+    );
+  }
+
+  private async replyList(
+    lineGroupId: string,
+    what: string,
+    replyToken: string | undefined,
+    now: Date,
+    build: (groupCode: string) => Promise<unknown[]>,
+  ): Promise<void> {
+    if (!replyToken) return;
+    const key = `${lineGroupId}:${what}`;
+    const last = this.listRepliedAt.get(key);
+    if (last !== undefined && now.getTime() - last < LIST_COOLDOWN_MS) return;
+    const groupCode = await this.lists.groupFor(lineGroupId);
+    if (groupCode === null) return;
+    const messages = await build(groupCode);
+    this.listRepliedAt.set(key, now.getTime());
     await this.client.replyMessages(replyToken, messages);
   }
 
@@ -188,6 +240,12 @@ export class LineWebhookService {
           return;
         }
         const postedAt = new Date(typeof event.timestamp === 'number' ? event.timestamp : Date.now());
+        const list = LIST_COMMAND.exec(event.message.text.trim());
+        if (list) {
+          const messages = await this.lists.direct(lineUserId, list[1] ?? null, postedAt);
+          if (messages) await this.send(event.replyToken, { kind: 'messages', messages });
+          return;
+        }
         const reply = await this.hostRoster.receive({
           lineUserId, lineMessageId: event.message.id, text: event.message.text, postedAt,
         });
@@ -196,6 +254,12 @@ export class LineWebhookService {
       }
       case 'postback': {
         if (typeof event.postback?.data !== 'string') return;
+        if (event.postback.data.startsWith('ls:')) {
+          const now = new Date(typeof event.timestamp === 'number' ? event.timestamp : Date.now());
+          const messages = await this.lists.directTap(lineUserId, event.postback.data, event.postback.params?.date, now);
+          await this.send(event.replyToken, { kind: 'messages', messages });
+          return;
+        }
         await this.send(event.replyToken, await this.hostRoster.choose({ lineUserId, data: event.postback.data }));
         return;
       }
